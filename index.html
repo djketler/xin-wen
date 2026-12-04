@@ -15,8 +15,8 @@
    Colours are Eikona's day and night tokens, with Cargo's warm white paper. */
 :root{
   --earth1:hsl(38 62% 68% / .34); --earth2:hsl(14 52% 66% / .24); --earth3:hsl(88 26% 62% / .26); --earth4:hsl(28 40% 52% / .16);
-  /* the front painting's ground: the painting's own colours, blurred, under a pane of glass (his asks, 2026-12-04: "a glassy effect", then "correspond to the colours of the current painting … darker/more subtle", then more colour and glass without overpowering the painting: brighter than the paper by day, darker by night) */
-  --glass:hsl(0 0% 100%); --glass-veil:hsl(0 0% 100% / .45); --glass-sheen:hsl(0 0% 100% / .5); --glass-sheen2:hsl(0 0% 100% / .06); --glass-edge:hsl(0 0% 100% / .95); --glass-rim:hsl(60 5% 8% / .06); --ground-a:.6;
+  /* the front painting's ground: the painting's own colours, blurred, under a pane of glass (his asks, 2026-12-04: "a glassy effect", then "correspond to the colours of the current painting … darker/more subtle", then more colour and glass without overpowering the painting: brighter than the paper by day, darker by night; by day no shadow: the colours lifted toward the site's warm white, "more on the white side") */
+  --glass:hsl(60 100% 99.6%); --glass-veil:hsl(60 100% 99.4% / .55); --glass-sheen:hsl(0 0% 100% / .55); --ground-f:blur(60px) saturate(1.5) brightness(1.55) contrast(.7); --glass-sheen2:hsl(0 0% 100% / .06); --glass-edge:hsl(0 0% 100% / .95); --glass-rim:hsl(60 5% 8% / .06); --ground-a:.6;
   --stage:hsl(60 5% 8% / .035);
   --mat:hsl(60 5% 8% / .05);
   --mono:"DM Mono","PingFang SC","Hiragino Sans GB","Noto Sans SC",ui-monospace,"Courier New",monospace;
@@ -37,7 +37,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --stage:hsl(48 25% 92% / .04);
   --earth1:hsl(38 52% 56% / .22); --earth2:hsl(14 42% 52% / .18); --earth3:hsl(88 20% 50% / .18); --earth4:hsl(28 34% 40% / .22);
-  --glass:hsl(0 0% 0% / .5); --glass-veil:hsl(0 0% 0% / .5); --glass-sheen:hsl(0 0% 100% / .08); --glass-sheen2:hsl(0 0% 100% / .015); --glass-edge:hsl(0 0% 100% / .12); --glass-rim:hsl(0 0% 100% / .05); --ground-a:.4;
+  --glass:hsl(0 0% 0% / .5); --glass-veil:hsl(0 0% 0% / .5); --glass-sheen:hsl(0 0% 100% / .08); --glass-sheen2:hsl(0 0% 100% / .015); --glass-edge:hsl(0 0% 100% / .12); --glass-rim:hsl(0 0% 100% / .05); --ground-a:.4; --ground-f:blur(60px) saturate(1.4);
   --mat:hsl(48 25% 92% / .05);
   --paper:hsl(60 4% 4%); --ink:hsl(48 25% 92%); --panel:hsl(60 4% 8%);
   --muted:hsl(50 6% 62%); --label:hsl(48 4% 50%); --border:hsl(55 4% 25%);
@@ -46,7 +46,7 @@
 :root[data-theme="dark"]{
   --stage:hsl(48 25% 92% / .04);
   --earth1:hsl(38 52% 56% / .22); --earth2:hsl(14 42% 52% / .18); --earth3:hsl(88 20% 50% / .18); --earth4:hsl(28 34% 40% / .22);
-  --glass:hsl(0 0% 0% / .5); --glass-veil:hsl(0 0% 0% / .5); --glass-sheen:hsl(0 0% 100% / .08); --glass-sheen2:hsl(0 0% 100% / .015); --glass-edge:hsl(0 0% 100% / .12); --glass-rim:hsl(0 0% 100% / .05); --ground-a:.4;
+  --glass:hsl(0 0% 0% / .5); --glass-veil:hsl(0 0% 0% / .5); --glass-sheen:hsl(0 0% 100% / .08); --glass-sheen2:hsl(0 0% 100% / .015); --glass-edge:hsl(0 0% 100% / .12); --glass-rim:hsl(0 0% 100% / .05); --ground-a:.4; --ground-f:blur(60px) saturate(1.4);
   --mat:hsl(48 25% 92% / .05);
   --paper:hsl(60 4% 4%); --ink:hsl(48 25% 92%); --panel:hsl(60 4% 8%);
   --muted:hsl(50 6% 62%); --label:hsl(48 4% 50%); --border:hsl(55 4% 25%);
@@ -183,7 +183,7 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .one-pic{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--glass);padding:calc(40px * var(--zoom));position:relative;overflow:hidden;isolation:isolate}
 /* behind the painting, its own colours: the painting itself, blurred far past recognition, drifting slowly; it changes with the painting and gives way under the hand like any mat */
 .one-pic::before{content:"";position:absolute;inset:-35%;z-index:-1;pointer-events:none;
-  background:var(--one-src,none) center / 72% 72% no-repeat;filter:blur(60px) saturate(1.4);opacity:var(--ground-a);
+  background:var(--one-src,none) center / 72% 72% no-repeat;filter:var(--ground-f);opacity:var(--ground-a);
   animation:earth-drift 48s ease-in-out infinite alternate;transition:opacity .45s}
 .one-pic.switching::before{opacity:0}
 @keyframes earth-drift{
