@@ -149,6 +149,14 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .work-words .ww-title{margin-top:calc(14px * var(--zoom))}
 .work-words .facts{margin-top:calc(28px * var(--zoom));margin-bottom:0}
 /* the facts sit under the work's words, below any note; the third column holds only the way to ask (his ask, 2026-12-04) */
+/* three groups at one even interval (his ask, 2026-12-04: "balance this better"): the painting's name (medium · year, title, its other tongue, close together), the series with its words beneath its link, and the facts */
+.work-words .ww-main{display:grid;row-gap:calc(36px * var(--zoom))}
+.work-words .ww-main .facts{margin:0}
+.work-words .ww-name .ww-title{margin-top:calc(10px * var(--zoom))}
+.work-words .ww-name .ww-zh{margin-top:4px}
+.work-words .ww-name .ww-flags{margin-top:calc(10px * var(--zoom))}
+.work-words .ww-series .ww-text{margin-top:calc(12px * var(--zoom))}
+.work-words .ww-series .ww-text p{margin:0}
 /* the way to ask sits level with the way back, at the opposite end of the row (his ask) */
 .work-words .ww-side{justify-self:end;text-align:right}
 @media (max-width:860px){.work-words{grid-template-columns:1fr;row-gap:calc(28px * var(--zoom))}.work-words .ww-side{justify-self:start;text-align:left}}
@@ -820,15 +828,14 @@ function wordsFor(w){
   const series=w.k==='beyond'?SECTIONS.find(x=>x.k==='beyond'):null;
   const text=series?`<p>${B(series.note,series.notez)}</p>`:(w.note?`<p>${B(w.note,w.notez)}</p>`:'');
   return `<div class="ww-back">${back}</div>
-    <div class="ww-main"><div class="caps">${metaLine}</div>
+    <div class="ww-main"><div class="ww-name"><div class="caps">${metaLine}</div>
     <h1 class="ww-title">${B(w.t,w.zh)}</h1>
     ${w.zh?`<div class="caps ww-zh">${B(w.zh,w.t)}</div>`:''}
-    <div class="ww-flags">
-      ${series?`<a class="caps" href="#y-beyond">${B('From the series Looking Into the Beyond →','出自系列《往里看》→')}</a>`:''}
+    ${w.also||w.conf?`<div class="ww-flags">
       ${w.also?`<div class="caps tocome">${B('Also titled '+w.also+' in her files · to confirm','她的资料中亦题为《'+w.also+'》· 待确认')}</div>`:''}
       ${w.conf?`<div class="caps tocome">${B('Title to confirm with V','标题待与温欣确认')}</div>`:''}
-    </div>
-    ${text?`<div class="ww-text">${text}</div>`:''}
+    </div>`:''}</div>
+    ${series||text?`<div class="ww-series">${series?`<a class="caps" href="#y-beyond">${B('From the series Looking Into the Beyond →','出自系列《往里看》→')}</a>`:''}${text?`<div class="ww-text">${text}</div>`:''}</div>`:''}
     <dl class="facts caps">
       <div><dt>${B('Size','尺寸')}</dt><dd>${w.s?B(w.s,w.sz||sizeZ(w.s)):TC}</dd></div>
       <div><dt>${B('Status','状态')}</dt><dd>${TC}</dd></div>
