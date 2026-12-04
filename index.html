@@ -16,7 +16,7 @@
 :root{
   --earth1:hsl(38 62% 68% / .34); --earth2:hsl(14 52% 66% / .24); --earth3:hsl(88 26% 62% / .26); --earth4:hsl(28 40% 52% / .16);
   /* the front painting's ground: the painting's own colours, blurred, under a pane of glass (his asks, 2026-12-04: "a glassy effect", then "correspond to the colours of the current painting … darker/more subtle", then more colour and glass without overpowering the painting: brighter than the paper by day, darker by night; by day no shadow: the colours lifted toward the site's warm white, "more on the white side") */
-  --glass:hsl(60 100% 99.6%); --glass-veil:hsl(60 100% 99.4% / .55); --glass-sheen:hsl(0 0% 100% / .55); --ground-f:blur(60px) saturate(1.5) brightness(1.55) contrast(.7); --glass-sheen2:hsl(0 0% 100% / .06); --glass-edge:hsl(0 0% 100% / .95); --glass-rim:hsl(60 5% 8% / .06); --ground-a:.6;
+  --glass:hsl(60 100% 99.6%); --glass-veil:hsl(60 100% 99.4% / .2); --glass-sheen:hsl(0 0% 100% / .55); --ground-f:blur(60px) saturate(1.5) brightness(1.55) contrast(.7); --glass-sheen2:hsl(0 0% 100% / .06); --glass-edge:hsl(0 0% 100% / .95); --glass-rim:hsl(60 5% 8% / .06); --ground-a:.9;
   --stage:hsl(60 5% 8% / .035);
   --mat:hsl(60 5% 8% / .05);
   --mono:"DM Mono","PingFang SC","Hiragino Sans GB","Noto Sans SC",ui-monospace,"Courier New",monospace;
@@ -37,7 +37,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --stage:hsl(48 25% 92% / .04);
   --earth1:hsl(38 52% 56% / .22); --earth2:hsl(14 42% 52% / .18); --earth3:hsl(88 20% 50% / .18); --earth4:hsl(28 34% 40% / .22);
-  --glass:hsl(0 0% 0% / .5); --glass-veil:hsl(0 0% 0% / .5); --glass-sheen:hsl(0 0% 100% / .08); --glass-sheen2:hsl(0 0% 100% / .015); --glass-edge:hsl(0 0% 100% / .12); --glass-rim:hsl(0 0% 100% / .05); --ground-a:.4; --ground-f:blur(60px) saturate(1.4);
+  --glass:hsl(0 0% 0% / .5); --glass-veil:hsl(0 0% 0% / .15); --glass-sheen:hsl(0 0% 100% / .08); --glass-sheen2:hsl(0 0% 100% / .015); --glass-edge:hsl(0 0% 100% / .12); --glass-rim:hsl(0 0% 100% / .05); --ground-a:.9; --ground-f:blur(60px) saturate(1.4);
   --mat:hsl(48 25% 92% / .05);
   --paper:hsl(60 4% 4%); --ink:hsl(48 25% 92%); --panel:hsl(60 4% 8%);
   --muted:hsl(50 6% 62%); --label:hsl(48 4% 50%); --border:hsl(55 4% 25%);
@@ -46,7 +46,7 @@
 :root[data-theme="dark"]{
   --stage:hsl(48 25% 92% / .04);
   --earth1:hsl(38 52% 56% / .22); --earth2:hsl(14 42% 52% / .18); --earth3:hsl(88 20% 50% / .18); --earth4:hsl(28 34% 40% / .22);
-  --glass:hsl(0 0% 0% / .5); --glass-veil:hsl(0 0% 0% / .5); --glass-sheen:hsl(0 0% 100% / .08); --glass-sheen2:hsl(0 0% 100% / .015); --glass-edge:hsl(0 0% 100% / .12); --glass-rim:hsl(0 0% 100% / .05); --ground-a:.4; --ground-f:blur(60px) saturate(1.4);
+  --glass:hsl(0 0% 0% / .5); --glass-veil:hsl(0 0% 0% / .15); --glass-sheen:hsl(0 0% 100% / .08); --glass-sheen2:hsl(0 0% 100% / .015); --glass-edge:hsl(0 0% 100% / .12); --glass-rim:hsl(0 0% 100% / .05); --ground-a:.9; --ground-f:blur(60px) saturate(1.4);
   --mat:hsl(48 25% 92% / .05);
   --paper:hsl(60 4% 4%); --ink:hsl(48 25% 92%); --panel:hsl(60 4% 8%);
   --muted:hsl(50 6% 62%); --label:hsl(48 4% 50%); --border:hsl(55 4% 25%);
@@ -181,9 +181,17 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .cargo .one{display:flex;flex-direction:column;padding:0}
 .one-plate{flex:1;min-height:0;display:flex}
 .one-pic{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--glass);padding:calc(40px * var(--zoom));position:relative;overflow:hidden;isolation:isolate}
-/* behind the painting, its own colours: the painting itself, blurred far past recognition, drifting slowly; it changes with the painting and gives way under the hand like any mat */
+/* behind the painting, its own colours, drifting slowly: four soft pools, each taken from that part of the painting. By day only its highlights (the brightest quarter of each part), by night only its lowlights (the darkest quarter), so the day ground stays bright and the night ground dark (his idea, 2026-12-04). They change with the painting and give way under the hand like any mat */
+.one-pic{--g1:var(--hl1,var(--earth1));--g2:var(--hl2,var(--earth2));--g3:var(--hl3,var(--earth3));--g4:var(--hl4,var(--earth4))}
+:root[data-theme="dark"] .one-pic{--g1:var(--ll1,var(--earth1));--g2:var(--ll2,var(--earth2));--g3:var(--ll3,var(--earth3));--g4:var(--ll4,var(--earth4))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .one-pic{--g1:var(--ll1,var(--earth1));--g2:var(--ll2,var(--earth2));--g3:var(--ll3,var(--earth3));--g4:var(--ll4,var(--earth4))}}
 .one-pic::before{content:"";position:absolute;inset:-35%;z-index:-1;pointer-events:none;
-  background:var(--one-src,none) center / 72% 72% no-repeat;filter:var(--ground-f);opacity:var(--ground-a);
+  background:
+    radial-gradient(34% 30% at 30% 32%, var(--g1), transparent 72%),
+    radial-gradient(32% 34% at 70% 30%, var(--g2), transparent 72%),
+    radial-gradient(34% 32% at 68% 70%, var(--g3), transparent 72%),
+    radial-gradient(32% 30% at 32% 68%, var(--g4), transparent 72%);
+  filter:blur(24px);opacity:var(--ground-a);
   animation:earth-drift 48s ease-in-out infinite alternate;transition:opacity .45s}
 .one-pic.switching::before{opacity:0}
 @keyframes earth-drift{
@@ -957,8 +965,19 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   for(let i=ONE.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ONE[i],ONE[j]]=[ONE[j],ONE[i]]}
   let oneI=0, oneT=0, oneHold=false;
   const oneImg=document.getElementById('one-img');
+  // the ground's colours, read from the painting: for each quarter of it, the average of its brightest quarter (highlights, for day) and of its darkest (lowlights, for night), a little more saturated; transparent edges ignored; kept per painting
+  const GROUND={},hsl=(r,g,b,lift)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
+      if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}
+      s=Math.min(1,s*(lift==='hi'?2:1.6));const L=lift==='hi'?Math.max(l,.78):Math.min(Math.max(l,.13),.22);return `hsl(${h.toFixed(0)} ${(s*100).toFixed(0)}% ${(L*100).toFixed(0)}% / ${lift==='hi'?.62:.8})`};
+  const ground=src=>{const pic=oneImg.parentElement,set=v=>{if(oneImg.getAttribute('src')!==src)return;for(const k in v)pic.style.setProperty(k,v[k])};
+    if(GROUND[src])return set(GROUND[src]);
+    const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const N=40,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data;const v={};
+      [[0,0],[1,0],[1,1],[0,1]].forEach(([qx,qy],q)=>{const px=[];for(let y=qy*N/2;y<(qy+1)*N/2;y++)for(let X=qx*N/2;X<(qx+1)*N/2;X++){const i=(y*N+X)*4;if(d[i+3]<128)continue;px.push([d[i],d[i+1],d[i+2],.2126*d[i]+.7152*d[i+1]+.0722*d[i+2]])}
+        if(!px.length)return;px.sort((a,b)=>a[3]-b[3]);const k=Math.max(1,Math.round(px.length/4)),avg=a=>[0,1,2].map(j=>a.reduce((t,p)=>t+p[j],0)/a.length);
+        v['--hl'+(q+1)]=hsl(...avg(px.slice(-k)),'hi');v['--ll'+(q+1)]=hsl(...avg(px.slice(0,k)),'lo')});
+      GROUND[src]=v;set(v)}catch(e){}};im.src=src};
   const oneShow=(i,fade)=>{oneI=(i+ONE.length)%ONE.length;const w=ONE[oneI];
-    const put=()=>{oneImg.src=w.img;oneImg.parentElement.style.setProperty('--one-src',`url("${w.img}")`);oneImg.alt=plain(w);document.getElementById('one-link').href='#work-'+w.id;
+    const put=()=>{oneImg.src=w.img;ground(w.img);oneImg.alt=plain(w);document.getElementById('one-link').href='#work-'+w.id;
       document.getElementById('one-cap').innerHTML=`<a href="#work-${w.id}" style="color:var(--ink)">${B(w.t,w.zh)}</a> · ${w.y||B('<span class="tocome">year</span>','<span class="tocome">年份待补充</span>')}`;
       document.getElementById('one-n').textContent=(oneI+1)+' / '+ONE.length;
       const nx=new Image();nx.src=ONE[(oneI+1)%ONE.length].img;};
