@@ -137,7 +137,9 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .stage button{background:none;border:0;padding:0;cursor:zoom-in;display:block}
 .stage img{display:block;width:auto;height:auto;max-height:70svh;max-width:56vw;object-fit:contain;transition:opacity .2s}
 .stage figure.wide img{max-width:80vw}
-.stage button:hover img{opacity:.92}
+.stage button img{-webkit-user-drag:none}
+/* a painting under the mouse: the stage's ground gives way, as a card's mat does (his ask, 2026-12-04); the painting itself keeps its full strength. Not while the page is being scrolled under a still mouse */
+@media (hover:hover) and (pointer:fine){.stage:has(button:hover){background:transparent}.page-stirring .stage:has(button:hover){background:var(--stage)}}
 .stage figcaption{margin-top:calc(22px * var(--zoom));display:flex;gap:calc(18px * var(--zoom));align-items:baseline;font-size:var(--caps);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);max-width:56vw}
 .stage figcaption .n{font-family:"Courier New",ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--label)}
 .stage figure:not(.on) figcaption{color:var(--label)}
@@ -155,7 +157,11 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .more .cards img{width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--panel)}
 .more .cards .caps{margin-top:12px}
 .lightbox{position:fixed;inset:0;z-index:60;background:var(--paper);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:max(16px,env(safe-area-inset-top,0px)) 16px}
-.lightbox img{max-width:94vw;max-height:94vh;object-fit:contain}
+.lightbox img{max-width:94vw;max-height:94vh;object-fit:contain;cursor:zoom-in;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform .5s cubic-bezier(.2,.7,.2,1),transform-origin .18s ease-out;-webkit-user-drag:none;user-select:none}
+/* a second press looks closer: the painting is enlarged about two and a half times, and the place under the mouse (or the finger) is the place enlarged; a third press, or Escape, steps back */
+.lightbox.detail{overflow:hidden;touch-action:none;cursor:zoom-out}
+.lightbox.detail img{transform:scale(2.6);cursor:zoom-out}
+@media (prefers-reduced-motion:reduce){.lightbox img{transition:none}}
 [hidden]{display:none!important}
 
 /* ===== E, after the Cargo site ===== */
@@ -867,7 +873,21 @@ document.getElementById('stage').addEventListener('click',ev=>{
   if(stageActive&&f.dataset.id!==stageActive.id){centre(f,true);return}
   const lb=document.getElementById('lightbox'); lb.querySelector('img').src=f.querySelector('img').src; lb.querySelector('img').alt=f.querySelector('img').alt; lb.hidden=false;
 });
-document.getElementById('lightbox').addEventListener('click',function(){this.hidden=true});
+// the lightbox: a press on the painting looks closer (the detail zoom), a press beside it closes; while close, the enlarged place follows the mouse or the finger
+{const lb=document.getElementById('lightbox'),im=lb.querySelector('img');
+  // for the close look, Eikona's original file (about 2000px, transparent) when the painting is one of hers; if it cannot load, the picture already shown stays
+  const hi=src=>src.includes('/v1/fit/')?src.replace(/\/v1\/fit\/.*$/,''):/^img\/e\/[^/]+\.png$/.test(src)?E+src.slice(6):src;
+  const at=(x,y)=>{const r=lb.getBoundingClientRect(),ox=(x-r.left-im.offsetLeft)/im.offsetWidth,oy=(y-r.top-im.offsetTop)/im.offsetHeight;
+    im.style.setProperty('--ox',(Math.max(0,Math.min(1,ox))*100).toFixed(2)+'%');im.style.setProperty('--oy',(Math.max(0,Math.min(1,oy))*100).toFixed(2)+'%')};
+  const out=()=>{lb.classList.remove('detail')};
+  lb.addEventListener('click',ev=>{
+    if(ev.target!==im){out();lb.hidden=true;return}
+    if(lb.classList.contains('detail')){out();return}
+    at(ev.clientX,ev.clientY);lb.classList.add('detail');
+    const big=hi(im.getAttribute('src'));if(big!==im.getAttribute('src')){const pre=new Image();pre.onload=()=>{if(lb.classList.contains('detail')||!lb.hidden)im.src=big};pre.src=big}});
+  lb.addEventListener('pointermove',ev=>{if(lb.classList.contains('detail'))at(ev.clientX,ev.clientY)});
+  new MutationObserver(()=>{if(lb.hidden){out();im.style.removeProperty('--ox');im.style.removeProperty('--oy')}}).observe(lb,{attributes:true,attributeFilter:['hidden']});
+}
 addEventListener('keydown',ev=>{
   const lb=document.getElementById('lightbox');
   if(ev.key==='Escape'&&!lb.hidden){lb.hidden=true;return}
