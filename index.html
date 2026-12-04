@@ -927,8 +927,8 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   // the CV from About, in both tongues (each cell carries its Chinese in data-zh)
   const BZ=el=>B(el.innerHTML,el.dataset.zh);
   document.getElementById('cargo-cv').innerHTML=[...document.querySelectorAll('.cv .cv-block')].map(b=>{const h=b.querySelector(':scope > .caps');return `<div class="cvc"><div>${BZ(h)}</div><div>${[...b.querySelectorAll('.cv-row')].map(r=>{const c=r.children;return `${BZ(c[1])}<br><span style="color:${c[0].classList.contains('tocome')?'var(--red)':'var(--label)'}">${BZ(c[0])}</span>`}).join('<br><br>')}</div></div>`}).join('');
-  // the front painting shuffles through her paintings published on Eikona, with Medusa's Dream and the untitled strip (his ask, 2026-12-04)
-  const ONE=['why-anything','consequences','attachment','josaphat','arising-seeds','firework','waiting-on-god','pierrot','ambrosia-1','ambrosia-2','medusas-dream','untitled-strip'].map(id=>PAINTINGS.find(p=>p.id===id)).filter(Boolean);
+  // the front painting shuffles through her paintings published on Eikona, with Medusa's Dream and the untitled strip; Arising Seeds and Firework taken out (his asks, 2026-12-04)
+  const ONE=['why-anything','consequences','attachment','josaphat','waiting-on-god','pierrot','ambrosia-1','ambrosia-2','medusas-dream','untitled-strip'].map(id=>PAINTINGS.find(p=>p.id===id)).filter(Boolean);
   for(let i=ONE.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ONE[i],ONE[j]]=[ONE[j],ONE[i]]}
   let oneI=0, oneT=0, oneHold=false;
   const oneImg=document.getElementById('one-img');
