@@ -197,6 +197,10 @@ section.band{padding-block:calc(56px * var(--zoom))}
   box-shadow:inset 0 1px 0 var(--glass-edge),inset 0 0 0 1px var(--glass-rim);transition:opacity .5s}
 @media (hover:hover) and (pointer:fine){.card-quiet:hover .one-pic::before,.card-quiet:hover .one-pic::after{opacity:0}}
 .card-lit .one-pic::before,.card-lit .one-pic::after{opacity:0}
+/* under a held thumb: no image callout or text selection; while it runs through the paintings the ground stays, changing with each */
+.one-pic,.one-pic img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.one-pic.scrubbing::before{opacity:var(--ground-a)!important;transition:none}
+.one-pic.scrubbing::after{opacity:1!important}
 @media (prefers-reduced-motion:reduce){.one-pic::before{animation:none}}
 .one-plate img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:opacity .45s ease}
 .one-plate img.out{opacity:0}
@@ -963,12 +967,23 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   const oneTick=()=>{clearTimeout(oneT);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;oneT=setTimeout(()=>{if(!oneHold&&!document.hidden&&document.querySelector('[data-page=home].on'))oneShow(oneI+1,true);oneTick()},7000)};
   document.getElementById('one-prev').onclick=()=>{oneShow(oneI-1,true);oneTick()};
   document.getElementById('one-next').onclick=()=>{oneShow(oneI+1,true);oneTick()};
-  // on a touch screen a sideways swipe on the painting turns it, left for the next, right for the one before; an up-and-down movement is left to scrolling
-  {let x0=null,y0=0,swiped=false;const pic=document.querySelector('.one-pic');
-    pic.addEventListener('touchstart',ev=>{const t=ev.touches[0];x0=t.clientX;y0=t.clientY;swiped=false},{passive:true});
-    pic.addEventListener('touchend',ev=>{if(x0===null)return;const t=ev.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
-      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;oneShow(oneI+(dx<0?1:-1),true);oneTick()}},{passive:true});
-    document.getElementById('one-link').addEventListener('click',ev=>{if(swiped){ev.preventDefault();swiped=false}});}
+  // on a touch screen (phone or tablet): a quick sideways swipe on the painting turns it, left for the next, right for the one before.
+  // Hold a thumb on it a moment and it lets the page go: sliding the thumb left or right then runs through the paintings, one for every 36px, and lifting it leaves you there (his ask, 2026-12-04). An up-and-down movement before the hold is left to scrolling.
+  {const pic=document.querySelector('.one-pic'),link=document.getElementById('one-link'),STEP=36,HOLD=280;
+    let x0=null,y0=0,swiped=false,holdT=0,scrub=false,i0=0,last=0;
+    const endScrub=()=>{clearTimeout(holdT);if(scrub){scrub=false;pic.classList.remove('scrubbing');oneHold=false;oneTick()}};
+    pic.addEventListener('touchstart',ev=>{if(ev.touches.length>1){endScrub();x0=null;return}const t=ev.touches[0];x0=t.clientX;y0=t.clientY;swiped=false;
+      clearTimeout(holdT);holdT=setTimeout(()=>{if(x0===null)return;scrub=true;i0=oneI;last=0;oneHold=true;clearTimeout(oneT);pic.classList.add('scrubbing');link.classList.remove('card-lit')},HOLD)},{passive:true});
+    pic.addEventListener('touchmove',ev=>{if(x0===null)return;const t=ev.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+      if(!scrub){if(Math.hypot(dx,dy)>10)clearTimeout(holdT);return}
+      if(ev.cancelable)ev.preventDefault();
+      const step=Math.round(-dx/STEP);if(step!==last){last=step;oneShow(i0+step,false)}},{passive:false});
+    const up=ev=>{if(x0===null)return;const t=ev.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+      if(scrub){swiped=true;endScrub();return}clearTimeout(holdT);
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;oneShow(oneI+(dx<0?1:-1),true);oneTick()}};
+    pic.addEventListener('touchend',up,{passive:true});pic.addEventListener('touchcancel',ev=>{x0=null;endScrub()},{passive:true});
+    pic.addEventListener('contextmenu',ev=>{if(scrub||x0!==null)ev.preventDefault()});
+    link.addEventListener('click',ev=>{if(swiped){ev.preventDefault();swiped=false}});}
   // on the front page the keyboard's ← → flip through the paintings, as the buttons do (his ask, 2026-12-04); not while typing, with a modifier held, or a key held down
   addEventListener('keydown',ev=>{if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')return;
     if(!document.querySelector('[data-page=home].on')||!document.getElementById('lightbox').hidden||ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.target.closest('input,textarea,select,[contenteditable]'))return;
