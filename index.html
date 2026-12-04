@@ -235,7 +235,7 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .one-slot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform}
 .one-plate .one-slot img{position:static;inset:auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;transition:none}
 .one-pic.slides #one-img{opacity:0}
-.one-pic.slides{touch-action:pan-y pinch-zoom}
+.one-pic.slides{touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}
 @media (max-width:860px){.one-track{inset:20px}}
 .one-plate img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:opacity .45s ease}
 .one-plate img.out{opacity:0}
@@ -1127,6 +1127,22 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
       lay(dx);const now=performance.now();trail.push([ev.clientX,now]);while(trail.length>2&&now-trail[0][1]>100)trail.shift()});
     const mup=ev=>{if(ev.pointerType==='touch')return;pic.classList.remove('dragging');if(x0===null)return;up();oneHold=!!document.querySelector('.cargo .one:hover')};
     pic.addEventListener('pointerup',mup);pic.addEventListener('pointercancel',mup);
+    // a trackpad's sideways two-finger swipe moves the paintings as a thumb does (his ask, 2026-12-04); an up-and-down one still scrolls the page.
+    // The paintings follow the swipe, its glide included; when the fingers' movement has stopped for a moment they settle on the one nearest the middle
+    let wheeling=false,wT=0,wtrail=[],quiet=0,lastD=0;
+    const wend=()=>{wheeling=false;pic.classList.remove('dragging');const now=performance.now();const recent=wtrail.filter(e=>now-e[1]<120);
+      const v=recent.length>1?recent.reduce((t,e)=>t+e[0],0)/Math.max(16,recent[recent.length-1][1]-recent[0][1]):0,w=W();
+      const dir=cur<-w/2?1:cur>w/2?-1:0;if(dir){turn(dir);lay(cur+dir*w)}glide(0,v,0);oneHold=!!document.querySelector('.cargo .one:hover');oneTick()};
+    pic.addEventListener('wheel',ev=>{if(x0!==null||Math.abs(ev.deltaX)<=Math.abs(ev.deltaY))return;ev.preventDefault();
+      const d=(ev.deltaMode===1?16:ev.deltaMode===2?W():1)*ev.deltaX,now0=performance.now();
+      // the trackpad's own glide, fading after the fingers lift, is let go once it has handed over: the paintings settle in one movement instead of creeping and then snapping
+      if(now0<quiet&&Math.abs(d)<=Math.abs(lastD)+.5){lastD=d;quiet=now0+160;return}
+      if(wheeling&&wtrail.length>4&&Math.abs(d)<4&&Math.abs(d)<Math.abs(lastD)){lastD=d;clearTimeout(wT);quiet=now0+160;wend();return}
+      lastD=d;
+      if(!wheeling){wheeling=true;if(busy){cancelAnimationFrame(raf);busy=false}pic.classList.add('dragging');pic.dispatchEvent(new Event('untilt'));oneHold=true;clearTimeout(oneT);wtrail=[]}
+      let dx=cur-d;const w=W();while(dx<=-w){turn(1);dx+=w}while(dx>=w){turn(-1);dx-=w}lay(dx);
+      const now=performance.now();wtrail.push([-d,now]);while(wtrail.length>1&&now-wtrail[0][1]>200)wtrail.shift();
+      clearTimeout(wT);wT=setTimeout(wend,140)},{passive:false});
     link.addEventListener('click',ev=>{if(swiped||busy){ev.preventDefault();swiped=false}});
   }else{
   // any other touch screen: a quick sideways swipe on the painting turns it, left for the next, right for the one before.
