@@ -217,8 +217,9 @@ section.band{padding-block:calc(56px * var(--zoom))}
   .cargo{background:none}
   .cargo > div + div{border-top:1px solid var(--hair)}
   .cargo .one{order:-1}
-  .one-pic{padding:20px}
-  .one-plate img{max-height:70svh}
+  /* one frame for every painting (his ask, 2026-12-04: "so it doesn't keep changing sizes"): a square, no taller than 70% of the screen; each painting is fitted inside it whole */
+  .one-pic{padding:20px;aspect-ratio:1/1;max-height:70svh}
+  .one-plate img{position:absolute;inset:20px;width:calc(100% - 40px);height:calc(100% - 40px);max-width:none;max-height:none;object-fit:contain}
   .one-cap{flex-direction:column;gap:6px}
 }
 
