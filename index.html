@@ -14,7 +14,9 @@
 /* Layout: Eikona's language, simplified, with the Cargo site's type and three-part front page ("E", built 2026-12-03).
    Colours are Eikona's day and night tokens, with Cargo's warm white paper. */
 :root{
-  --earth1:hsl(38 48% 66% / .26); --earth2:hsl(14 38% 60% / .18); --earth3:hsl(88 16% 56% / .2); --earth4:hsl(28 30% 42% / .12);
+  --earth1:hsl(38 62% 68% / .34); --earth2:hsl(14 52% 66% / .24); --earth3:hsl(88 26% 62% / .26); --earth4:hsl(28 40% 52% / .16);
+  /* the front painting's ground: brighter than the paper, under a pane of glass (his ask, 2026-12-04: "a bit dull … brighter and with a glassy effect, same for dark mode") */
+  --glass:hsl(60 100% 99.6% / .9); --glass-sheen:hsl(0 0% 100% / .55); --glass-sheen2:hsl(0 0% 100% / .12); --glass-edge:hsl(0 0% 100% / .9); --glass-rim:hsl(60 5% 8% / .06);
   --stage:hsl(60 5% 8% / .035);
   --mat:hsl(60 5% 8% / .05);
   --mono:"DM Mono","PingFang SC","Hiragino Sans GB","Noto Sans SC",ui-monospace,"Courier New",monospace;
@@ -34,7 +36,8 @@
 /* the light follows the computer unless the reader chooses Day or Night */
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --stage:hsl(48 25% 92% / .04);
-  --earth1:hsl(38 40% 48% / .16); --earth2:hsl(14 32% 44% / .13); --earth3:hsl(88 14% 40% / .14); --earth4:hsl(28 26% 30% / .2);
+  --earth1:hsl(38 52% 56% / .22); --earth2:hsl(14 42% 52% / .18); --earth3:hsl(88 20% 50% / .18); --earth4:hsl(28 34% 40% / .22);
+  --glass:hsl(48 25% 92% / .07); --glass-sheen:hsl(0 0% 100% / .09); --glass-sheen2:hsl(0 0% 100% / .015); --glass-edge:hsl(0 0% 100% / .14); --glass-rim:hsl(0 0% 100% / .05);
   --mat:hsl(48 25% 92% / .05);
   --paper:hsl(60 4% 4%); --ink:hsl(48 25% 92%); --panel:hsl(60 4% 8%);
   --muted:hsl(50 6% 62%); --label:hsl(48 4% 50%); --border:hsl(55 4% 25%);
@@ -42,7 +45,8 @@
 }}
 :root[data-theme="dark"]{
   --stage:hsl(48 25% 92% / .04);
-  --earth1:hsl(38 40% 48% / .16); --earth2:hsl(14 32% 44% / .13); --earth3:hsl(88 14% 40% / .14); --earth4:hsl(28 26% 30% / .2);
+  --earth1:hsl(38 52% 56% / .22); --earth2:hsl(14 42% 52% / .18); --earth3:hsl(88 20% 50% / .18); --earth4:hsl(28 34% 40% / .22);
+  --glass:hsl(48 25% 92% / .07); --glass-sheen:hsl(0 0% 100% / .09); --glass-sheen2:hsl(0 0% 100% / .015); --glass-edge:hsl(0 0% 100% / .14); --glass-rim:hsl(0 0% 100% / .05);
   --mat:hsl(48 25% 92% / .05);
   --paper:hsl(60 4% 4%); --ink:hsl(48 25% 92%); --panel:hsl(60 4% 8%);
   --muted:hsl(50 6% 62%); --label:hsl(48 4% 50%); --border:hsl(55 4% 25%);
@@ -176,7 +180,7 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .clock{font-family:var(--mono);font-size:var(--small);color:var(--label);font-variant-numeric:tabular-nums;margin-top:auto;padding-top:24px}
 .cargo .one{display:flex;flex-direction:column;padding:0}
 .one-plate{flex:1;min-height:0;display:flex}
-.one-pic{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--stage);padding:calc(40px * var(--zoom));position:relative;overflow:hidden;isolation:isolate}
+.one-pic{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--glass);padding:calc(40px * var(--zoom));position:relative;overflow:hidden;isolation:isolate}
 /* behind the painting, a slow drift of earth tones in the paper's own key (ochre, clay, sage, umber); it gives way under the hand like any mat */
 .one-pic::before{content:"";position:absolute;inset:-35%;z-index:-1;pointer-events:none;
   background:
@@ -190,8 +194,13 @@ section.band{padding-block:calc(56px * var(--zoom))}
   33%{transform:translate(6%,-4%) rotate(8deg) scale(1.06)}
   66%{transform:translate(-5%,5%) rotate(-6deg) scale(.97)}
   100%{transform:translate(4%,3%) rotate(12deg) scale(1.04)}}
-@media (hover:hover) and (pointer:fine){.card-quiet:hover .one-pic::before{opacity:0}}
-.card-lit .one-pic::before{opacity:0}
+/* the glass over the drift: the colours frosted beneath it, a sheen from the upper left, a bright top edge and a fine rim */
+.one-pic::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  -webkit-backdrop-filter:blur(28px) saturate(140%);backdrop-filter:blur(28px) saturate(140%);
+  background:linear-gradient(135deg,var(--glass-sheen) 0%,var(--glass-sheen2) 42%,transparent 60%,var(--glass-sheen2) 100%);
+  box-shadow:inset 0 1px 0 var(--glass-edge),inset 0 0 0 1px var(--glass-rim);transition:opacity .5s}
+@media (hover:hover) and (pointer:fine){.card-quiet:hover .one-pic::before,.card-quiet:hover .one-pic::after{opacity:0}}
+.card-lit .one-pic::before,.card-lit .one-pic::after{opacity:0}
 @media (prefers-reduced-motion:reduce){.one-pic::before{animation:none}}
 .one-plate img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:opacity .45s ease}
 .one-plate img.out{opacity:0}
