@@ -157,7 +157,7 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .work-words .ww-name .ww-flags{margin-top:calc(10px * var(--zoom))}
 .work-words .ww-series .ww-text{margin-top:calc(12px * var(--zoom))}
 .work-words .ww-series .ww-text p{margin:0}
-/* the way to ask sits level with the way back, at the opposite end of the row (his ask) */
+/* the way to ask sits level with the way back, at the opposite end of the row, in the same quiet colour and with no underline (his asks) */
 .work-words .ww-side{justify-self:end;text-align:right}
 @media (max-width:860px){.work-words{grid-template-columns:1fr;row-gap:calc(28px * var(--zoom))}.work-words .ww-side{justify-self:start;text-align:left}}
 .ww-title{font-family:var(--text);font-weight:400;font-size:calc(19px * var(--zoom));letter-spacing:.06em;text-transform:uppercase;margin:calc(22px * var(--zoom)) 0 0;line-height:1.4}
@@ -840,7 +840,7 @@ function wordsFor(w){
       <div><dt>${B('Size','尺寸')}</dt><dd>${w.s?B(w.s,w.sz||sizeZ(w.s)):TC}</dd></div>
       <div><dt>${B('Status','状态')}</dt><dd>${TC}</dd></div>
     </dl></div>
-    <div class="ww-side"><a class="link" href="#contact">${B('Ask about this '+(isCal?'work':'painting')+' →',isCal?'咨询这件作品 →':'咨询这幅作品 →')}</a></div>`;
+    <div class="ww-side"><a class="caps" href="#contact">${B('Ask about this '+(isCal?'work':'painting')+' →',isCal?'咨询这件作品 →':'咨询这幅作品 →')}</a></div>`;
 }
 function moreFor(w){
   const others=ALL.filter(o=>o.cal===w.cal&&o.k!==w.k);
