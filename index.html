@@ -71,6 +71,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:24px;he
   .page-stirring header .mark:hover{filter:none;opacity:1}
   @media (prefers-reduced-motion:reduce){header .mark,header .mark:hover{transition:none}}
 }
+/* the name's i is dotless (ı, U+0131), his ask 2026-12-04: "the dot, can we get rid of it? … still readable"; aria-label keeps it read as Xin Wen */
 .mark small{font-family:var(--text);font-size:var(--caps);letter-spacing:.09em;color:var(--label);margin-left:.7em;vertical-align:.25em}
 nav.main{display:flex;gap:calc(30px * var(--zoom));align-items:center}
 nav.main a{font-size:var(--nav);letter-spacing:.09em;text-transform:uppercase;color:var(--label);transition:color .2s}
@@ -426,7 +427,7 @@ header.away{transform:translateY(-101%)}
 <body>
 <div class="frame">
   <header class="pad" id="hdr">
-    <a class="mark" href="#home" data-en="Xin Wen" data-zh="温欣">Xin Wen</a>
+    <a class="mark" href="#home" aria-label="Xin Wen" data-en="Xın Wen" data-zh="温欣">Xın Wen</a>
     <div style="display:flex;align-items:center">
       <nav class="main" id="nav">
         <a href="#paintings" data-en="Paintings" data-zh="绘画">Paintings</a>
