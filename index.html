@@ -930,8 +930,8 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   // the front painting shuffles through her paintings published on Eikona, with Medusa's Dream and the untitled strip; Arising Seeds, Firework and Ambrosia II taken out (his asks, 2026-12-04)
   const ONE=['why-anything','consequences','attachment','josaphat','waiting-on-god','pierrot','ambrosia-1','medusas-dream','untitled-strip'].map(id=>PAINTINGS.find(p=>p.id===id)).filter(Boolean);
   for(let i=ONE.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ONE[i],ONE[j]]=[ONE[j],ONE[i]]}
-  // Medusa's Dream comes near the front: first or second, the rest in random order (his ask, 2026-12-04)
-  {const k=ONE.findIndex(p=>p.id==='medusas-dream');if(k>=0){const [m]=ONE.splice(k,1);ONE.splice(Math.floor(Math.random()*2),0,m)}}
+  // Medusa's Dream is always third, the rest in random order (his ask, 2026-12-04: "Let it be 3rd place")
+  {const k=ONE.findIndex(p=>p.id==='medusas-dream');if(k>=0){const [m]=ONE.splice(k,1);ONE.splice(2,0,m)}}
   let oneI=0, oneT=0, oneHold=false;
   const oneImg=document.getElementById('one-img');
   const oneShow=(i,fade)=>{oneI=(i+ONE.length)%ONE.length;const w=ONE[oneI];
