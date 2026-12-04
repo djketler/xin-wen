@@ -942,6 +942,10 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   const oneTick=()=>{clearTimeout(oneT);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;oneT=setTimeout(()=>{if(!oneHold&&!document.hidden&&document.querySelector('[data-page=home].on'))oneShow(oneI+1,true);oneTick()},7000)};
   document.getElementById('one-prev').onclick=()=>{oneShow(oneI-1,true);oneTick()};
   document.getElementById('one-next').onclick=()=>{oneShow(oneI+1,true);oneTick()};
+  // on the front page the keyboard's ← → flip through the paintings, as the buttons do (his ask, 2026-12-04); not while typing, with a modifier held, or a key held down
+  addEventListener('keydown',ev=>{if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')return;
+    if(!document.querySelector('[data-page=home].on')||!document.getElementById('lightbox').hidden||ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.target.closest('input,textarea,select,[contenteditable]'))return;
+    ev.preventDefault();oneShow(oneI+(ev.key==='ArrowRight'?1:-1),true);oneTick()});
   const oneBox=document.querySelector('.cargo .one');oneBox.addEventListener('mouseenter',()=>oneHold=true);oneBox.addEventListener('mouseleave',()=>oneHold=false);
   // the painting leans toward the hand, a few degrees, as if it hung there
   if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
