@@ -1068,7 +1068,7 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   // let go and they settle on the nearest painting, or on the next one if the thumb was quick. The arrows and the slideshow's own turning slide too. An up-and-down movement is left to scrolling.
   if(SLIDE){const pic=document.querySelector('.one-pic'),link=document.getElementById('one-link'),N=ONE.length;let GAP=40;
     const track=document.createElement('span');track.className='one-track';track.setAttribute('aria-hidden','true');
-    // five places, two before, this one and two after (the stepped-back frame shows the neighbours whole); when the paintings move on, the places change roles, so a painting already on screen is never loaded again
+    // five places, two before, this one and two after; when the paintings move on, the places change roles, so a painting already on screen is never loaded again
     let R=[0,1,2,3,4].map(()=>{const sl=document.createElement('span');sl.className='one-slot';const im=document.createElement('img');im.alt='';im.draggable=false;im.decoding='async';sl.appendChild(im);track.appendChild(sl);return sl});
     pic.appendChild(track);pic.classList.add('slides');
     // the gap between paintings is wider than the frame's padding on both sides, so the next painting never shows at the frame's edge while it rests (on a tablet the padding is 46px)
@@ -1078,76 +1078,76 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
     const fill=()=>{[-2,-1,0,1,2].forEach((k,j)=>{const im=R[j].firstChild,src=small(ONE[(oneI+k+N)%N].img);if(im.getAttribute('src')!==src){im.src=src;if(im.decode)im.decode().catch(()=>{})}})};
     // and every painting in the slideshow is fetched and decoded ahead, nearest first, and kept, so none waits for the thumb
     const KEEP=[];const warm=async()=>{for(let d=1;d<=Math.ceil(N/2);d++)for(const k of [d,-d]){const im=new Image();im.src=small(ONE[(oneI+k+N)%N].img);KEEP.push(im);try{await im.decode()}catch(e){}}};
-
     const turn=dir=>{oneShow(oneI+dir,false);R=dir>0?[...R.slice(1),R[0]]:[R[4],...R.slice(0,4)];fill()};
     // places are set in the frame's own width (100%), so they are right before anything has been measured, and on any screen
     let cur=0;const lay=dx=>{cur=dx;R.forEach((sl,j)=>{sl.style.transform=`translate3d(calc(${j-2} * (100% + ${GAP}px) + ${dx.toFixed(2)}px),0,0)`})};
-    // the glide after a thumb or an arrow: a curve that leaves at the thumb's own speed and comes to rest with none, so nothing jumps when the thumb lets go
+    // THE GLIDE after a hand lets go, or an arrow, or the slideshow's turn: a curve that leaves at the speed already on screen and comes to rest with none; a little slow, for weight (his ask, 2026-12-04: "a bit more viscosity")
     let raf=0,busy=false;
-    const rest=()=>{const w=W(),dir=cur<-w/2?1:cur>w/2?-1:0;glide(-dir*w,0,dir)};
     const glide=(to,v0,dir)=>{cancelAnimationFrame(raf);const from=cur,d=to-from;
       if(still||Math.abs(d)<.5){lay(to);if(dir)turn(dir);lay(0);busy=false;return}
-      const toward=v0*d>0,Dv=toward&&Math.abs(v0)>.05?3*Math.abs(d)/Math.abs(v0):Infinity,D=Math.max(200,Math.min(600,Dv,260+.9*Math.abs(d)));
+      const toward=v0*d>0,Dv=toward&&Math.abs(v0)>.05?3*Math.abs(d)/Math.abs(v0):Infinity,D=Math.max(320,Math.min(860,Dv,360+.9*Math.abs(d)));
       const m0=Math.max(-1,Math.min(3,v0*D/d)),t0=performance.now();busy=true;
       const step=now=>{const u=Math.min(1,(now-t0)/D),h=(u*u*u-2*u*u+u)*m0+(-2*u*u*u+3*u*u);lay(from+d*h);
         if(u<1){raf=requestAnimationFrame(step);return}if(dir)turn(dir);lay(0);busy=false};
       raf=requestAnimationFrame(step)};
-    slideTo=d=>{if(busy||x0!==null)return;glide(-d*W(),0,d)};
+    const rest=()=>{const w=W(),dir=cur<-w/2?1:cur>w/2?-1:0;if(dir){turn(dir);lay(cur+dir*w)}glide(0,0,0)};
+    slideTo=d=>{if(busy||g!==null)return;glide(-d*W(),0,d)};
+    // ONE GESTURE, FOR A THUMB, A MOUSE OR A TRACKPAD. The painting follows the hand a few frames behind, as through something thicker than air;
+    // it can be taken as far as the painting beside it and no further: past that it resists (his ask: "when I go fast … only go to the next")
+    const TAU=55,band=(x,w)=>Math.abs(x)<=w?x:Math.sign(x)*(w+(Math.abs(x)-w)*.2);
+    let g=null,g0=0,tgt=0,fol=0,vF=0,lastT=0;
+    const follow=now=>{const dt=Math.min(50,now-lastT||16);lastT=now;const prev=cur;lay(still?tgt:cur+(tgt-cur)*(1-Math.exp(-dt/TAU)));vF=(cur-prev)/dt;fol=requestAnimationFrame(follow)};
+    const begin=()=>{if(busy){cancelAnimationFrame(raf);busy=false}g=0;g0=cur;tgt=cur;vF=0;cancelAnimationFrame(fol);lastT=performance.now();fol=requestAnimationFrame(follow);oneHold=true;clearTimeout(oneT)};
+    const move=delta=>{if(g===null)return;g=delta;tgt=band(g0+delta,W())};
+    // let go: a quick finish (over 0.45 px/ms in its last moment) goes on to the painting beside it, the way it went, however slowly it began; otherwise it settles on the painting nearest where it was let go. Never further than one
+    const end=vHand=>{if(g===null)return;g=null;cancelAnimationFrame(fol);const w=W();
+      let dir=Math.abs(vHand)>.45?(vHand<0?1:-1):(()=>{const p=tgt+vHand*220;return p<-w/2?1:p>w/2?-1:0})();
+      if(dir){turn(dir);lay(cur+dir*w)}glide(0,vF,0)};
+    const cancel=()=>{if(g===null)return;g=null;cancelAnimationFrame(fol);rest()};
     fill();lay(0);warm();
-    new ResizeObserver(()=>{const g=GAP;gapNow();if(g!==GAP&&x0===null&&!busy)lay(cur)}).observe(pic);
-    let x0=null,y0=0,mode=null,swiped=false,trail=[],sc=1,base=0,xs=0;
+    new ResizeObserver(()=>{const gp=GAP;gapNow();if(gp!==GAP&&g===null&&!busy)lay(cur)}).observe(pic);
+    // the hand's speed in its last 40 ms only, so a slow start does not dull a quick finish; nothing if it had stopped
+    const speed=(tr,now)=>{const b=tr[tr.length-1];if(!b||now-b[1]>80)return 0;let i=tr.length-1;while(i>0&&b[1]-tr[i-1][1]<=40)i--;const a=tr[i<tr.length-1?i:Math.max(0,i-1)];return b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0};
+    const push=(tr,x)=>{const now=performance.now();tr.push([x,now]);while(tr.length>2&&now-tr[0][1]>100)tr.shift()};
+    let x0=null,y0=0,mode=null,swiped=false,trail=[],xs=0;
     const lift=()=>{link.classList.remove('card-lit')};
-    pic.addEventListener('touchstart',ev=>{if(ev.touches.length>1){x0=null;return}const t=ev.touches[0];
-      // a thumb on the painting: the background gives way, and stays away for as long as the thumb is down (his ask, 2026-12-04); a glide still running is caught where it is
-      link.classList.add('card-lit');
+    // a thumb on the painting: the background gives way, and stays away for as long as the thumb is down (his ask, 2026-12-04); a glide still running is caught where it is
+    pic.addEventListener('touchstart',ev=>{if(ev.touches.length>1){x0=null;cancel();return}const t=ev.touches[0];link.classList.add('card-lit');
       if(busy){cancelAnimationFrame(raf);busy=false}
       x0=t.clientX;y0=t.clientY;mode=null;swiped=false;trail=[[t.clientX,performance.now()]];oneHold=true;clearTimeout(oneT)},{passive:true});
     pic.addEventListener('touchmove',ev=>{if(x0===null)return;const t=ev.touches[0],X=t.clientX-x0,Y=t.clientY-y0;
-      if(!mode){if(Math.abs(X)>8&&Math.abs(X)>Math.abs(Y)){mode='drag';xs=t.clientX;base=cur;sc=1}else if(Math.abs(Y)>8){mode='scroll';x0=null;lift();oneHold=false;if(Math.abs(cur)>.5)rest();oneTick();return}else return}
-      if(ev.cancelable)ev.preventDefault();
-      // the frame is stepped back, so the thumb's movement is scaled up to keep the painting under it
-      let dx=base+(t.clientX-xs)/sc;const w=W();while(dx<=-w){turn(1);base+=w;dx+=w}while(dx>=w){turn(-1);base-=w;dx-=w}
-      lay(dx);const now=performance.now();trail.push([t.clientX,now]);while(trail.length>2&&now-trail[0][1]>100)trail.shift()},{passive:false});
-    // the thumb's (or mouse's) speed in its last 40 ms only, so a slow start does not dull a quick finish; nothing if it had stopped
-    const speed=(tr,now)=>{const b=tr[tr.length-1];if(!b||now-b[1]>80)return 0;let i=tr.length-1;while(i>0&&b[1]-tr[i-1][1]<=40)i--;const a=tr[i<tr.length-1?i:Math.max(0,i-1)];return b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0};
-    // where it settles: a quick flick (over 0.45 px/ms, about 7 px a frame) goes on to the next painting the way it was flicked, however slowly it began and however short the drag (his note, 2026-12-04);
-    // otherwise wherever it was let go, carried a little by its last speed
-    const aim=(v,w)=>{if(Math.abs(v)>.45)return v<0?1:-1;const proj=cur+v*220;return proj<-w/2?1:proj>w/2?-1:0};
-    // let go: the painting nearest the middle is the one it settles on, wherever the thumb left it (his ask), leaving at the thumb's own speed
+      if(!mode){if(Math.abs(X)>8&&Math.abs(X)>Math.abs(Y)){mode='drag';xs=t.clientX;begin()}else if(Math.abs(Y)>8){mode='scroll';x0=null;lift();oneHold=false;if(Math.abs(cur)>.5)rest();oneTick();return}else return}
+      if(ev.cancelable)ev.preventDefault();move(t.clientX-xs);push(trail,t.clientX)},{passive:false});
     const up=()=>{lift();if(x0===null)return;x0=null;
-      if(mode==='drag'){swiped=true;const now=performance.now(),w=W(),v=speed(trail,now)/sc;
-        track.classList.remove('peek');sc=1;
-        // where it settles: wherever it was let go, carried on by the thumb's last speed, so a slow release stays and a quick flick goes on to the next (his ask, 2026-12-04)
-        const dir=aim(v,w);if(dir){turn(dir);lay(cur+dir*w)}glide(0,v,0)}
-      else if(Math.abs(cur)>.5)rest();
+      if(mode==='drag'){swiped=true;end(speed(trail,performance.now()))}else if(Math.abs(cur)>.5)rest();
       oneHold=false;oneTick()};
-    pic.addEventListener('touchend',up,{passive:true});pic.addEventListener('touchcancel',()=>{lift();track.classList.remove('peek');sc=1;if(x0!==null){x0=null;rest()}oneHold=false;oneTick()},{passive:true});
+    pic.addEventListener('touchend',up,{passive:true});
+    pic.addEventListener('touchcancel',()=>{lift();if(x0!==null){x0=null;if(mode==='drag')cancel();else if(Math.abs(cur)>.5)rest()}oneHold=false;oneTick()},{passive:true});
     pic.addEventListener('contextmenu',ev=>{if(x0!==null)ev.preventDefault()});
     // a mouse drags the paintings as a thumb does; a plain click still opens the painting's page
     pic.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch'||ev.button!==0)return;ev.preventDefault();
       if(busy){cancelAnimationFrame(raf);busy=false}
       x0=ev.clientX;y0=ev.clientY;mode=null;swiped=false;trail=[[ev.clientX,performance.now()]];oneHold=true;clearTimeout(oneT);try{pic.setPointerCapture(ev.pointerId)}catch(e){}});
     pic.addEventListener('pointermove',ev=>{if(ev.pointerType==='touch'||x0===null)return;
-      if(!mode){if(Math.abs(ev.clientX-x0)>6){mode='drag';xs=ev.clientX;base=cur;sc=1;pic.classList.add('dragging');pic.dispatchEvent(new Event('untilt'))}else return}
-      let dx=base+(ev.clientX-xs);const w=W();while(dx<=-w){turn(1);base+=w;dx+=w}while(dx>=w){turn(-1);base-=w;dx-=w}
-      lay(dx);const now=performance.now();trail.push([ev.clientX,now]);while(trail.length>2&&now-trail[0][1]>100)trail.shift()});
+      if(!mode){if(Math.abs(ev.clientX-x0)>6){mode='drag';xs=ev.clientX;begin();pic.classList.add('dragging');pic.dispatchEvent(new Event('untilt'))}else return}
+      move(ev.clientX-xs);push(trail,ev.clientX)});
     const mup=ev=>{if(ev.pointerType==='touch')return;pic.classList.remove('dragging');if(x0===null)return;up();oneHold=!!document.querySelector('.cargo .one:hover')};
     pic.addEventListener('pointerup',mup);pic.addEventListener('pointercancel',mup);
     // a trackpad's sideways two-finger swipe moves the paintings as a thumb does (his ask, 2026-12-04); an up-and-down one still scrolls the page.
-    // The paintings follow the swipe, its glide included; when the fingers' movement has stopped for a moment they settle on the one nearest the middle
-    let wheeling=false,wT=0,wtrail=[],quiet=0,lastD=0,wpeak=0;
-    const wend=()=>{wheeling=false;pic.classList.remove('dragging');const now=performance.now();const recent=wtrail.filter(e=>now-e[1]<120);
-      const v=recent.length>1?recent.reduce((t,e)=>t+e[0],0)/Math.max(16,recent[recent.length-1][1]-recent[0][1]):0,w=W();
-      // a quick swipe (its fastest moment over 0.6 px/ms) goes on to the next painting the way it went; a gentle one settles where it is
-      const dir=Math.abs(wpeak)>.6&&Math.abs(cur)>24?(wpeak<0?1:-1):cur<-w/2?1:cur>w/2?-1:0;wpeak=0;if(dir){turn(dir);lay(cur+dir*w)}glide(0,v,0);oneHold=!!document.querySelector('.cargo .one:hover');oneTick()};
+    // The paintings follow the swipe, its own glide included, as far as the next painting; when that glide fades, or the fingers rest, they settle
+    let wheeling=false,wT=0,wtrail=[],quiet=0,lastD=0,wpeak=0,acc=0;
+    const wend=()=>{if(!wheeling)return;wheeling=false;clearTimeout(wT);pic.classList.remove('dragging');const now=performance.now();const recent=wtrail.filter(e=>now-e[1]<120);
+      const vNow=recent.length>1?recent.reduce((t,e)=>t+e[0],0)/Math.max(16,recent[recent.length-1][1]-recent[0][1]):0;
+      // a quick swipe (its fastest moment over 0.6 px/ms) goes on to the painting beside it; a gentle one settles where it is
+      end(Math.abs(wpeak)>.6&&Math.abs(tgt-g0)>24?Math.sign(wpeak)*1:vNow);wpeak=0;oneHold=!!document.querySelector('.cargo .one:hover');oneTick()};
     pic.addEventListener('wheel',ev=>{if(x0!==null||Math.abs(ev.deltaX)<=Math.abs(ev.deltaY))return;ev.preventDefault();
       const d=(ev.deltaMode===1?16:ev.deltaMode===2?W():1)*ev.deltaX,now0=performance.now();
       // the trackpad's own glide, fading after the fingers lift, is let go once it has handed over: the paintings settle in one movement instead of creeping and then snapping
       if(now0<quiet&&Math.abs(d)<=Math.abs(lastD)+.5){lastD=d;quiet=now0+160;return}
-      if(wheeling&&wtrail.length>4&&Math.abs(d)<4&&Math.abs(d)<Math.abs(lastD)){lastD=d;clearTimeout(wT);quiet=now0+160;wend();return}
+      if(wheeling&&wtrail.length>4&&Math.abs(d)<4&&Math.abs(d)<Math.abs(lastD)){lastD=d;quiet=now0+160;wend();return}
       lastD=d;
-      if(!wheeling){wheeling=true;wpeak=0;if(busy){cancelAnimationFrame(raf);busy=false}pic.classList.add('dragging');pic.dispatchEvent(new Event('untilt'));oneHold=true;clearTimeout(oneT);wtrail=[]}
-      let dx=cur-d;const w=W();while(dx<=-w){turn(1);dx+=w}while(dx>=w){turn(-1);dx-=w}lay(dx);
+      if(!wheeling){wheeling=true;wpeak=0;acc=0;wtrail=[];begin();pic.classList.add('dragging');pic.dispatchEvent(new Event('untilt'))}
+      acc-=d;move(acc);
       const now=performance.now();const pv=wtrail.length?-d/Math.max(8,now-wtrail[wtrail.length-1][1]):0;if(Math.abs(pv)>Math.abs(wpeak))wpeak=pv;wtrail.push([-d,now]);while(wtrail.length>1&&now-wtrail[0][1]>200)wtrail.shift();
       clearTimeout(wT);wT=setTimeout(wend,140)},{passive:false});
     link.addEventListener('click',ev=>{if(swiped||busy){ev.preventDefault();swiped=false}});
