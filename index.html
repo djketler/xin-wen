@@ -1014,11 +1014,13 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   // ON A PHONE OR TABLET THE PAINTINGS SLIDE (his ask, 2026-12-04: "when I move to the left the painting moves with me and introduces another, which changes the current slide effect").
   // Three places side by side (the one before, this one, the next), 40px apart. A thumb that moves sideways takes them along with it, as far as it likes, one painting after another;
   // let go and they settle on the nearest painting, or on the next one if the thumb was quick. The arrows and the slideshow's own turning slide too. An up-and-down movement is left to scrolling.
-  if(SLIDE){const pic=document.querySelector('.one-pic'),link=document.getElementById('one-link'),GAP=40,N=ONE.length;
+  if(SLIDE){const pic=document.querySelector('.one-pic'),link=document.getElementById('one-link'),N=ONE.length;let GAP=40;
     const track=document.createElement('span');track.className='one-track';track.setAttribute('aria-hidden','true');
     // five places, two before, this one and two after (the stepped-back frame shows the neighbours whole); when the paintings move on, the places change roles, so a painting already on screen is never loaded again
     let R=[0,1,2,3,4].map(()=>{const sl=document.createElement('span');sl.className='one-slot';const im=document.createElement('img');im.alt='';im.draggable=false;im.decoding='async';sl.appendChild(im);track.appendChild(sl);return sl});
     pic.appendChild(track);pic.classList.add('slides');
+    // the gap between paintings is wider than the frame's padding on both sides, so the next painting never shows at the frame's edge while it rests (on a tablet the padding is 46px)
+    const gapNow=()=>{const i=parseFloat(getComputedStyle(track).left)||20;GAP=Math.round(2*i+24)};gapNow();
     const still=matchMedia('(prefers-reduced-motion: reduce)').matches,W=()=>track.clientWidth+GAP;
     // each place's picture is decoded as soon as it is given, so it is ready before it comes on screen
     const fill=()=>{[-2,-1,0,1,2].forEach((k,j)=>{const im=R[j].firstChild,src=small(ONE[(oneI+k+N)%N].img);if(im.getAttribute('src')!==src){im.src=src;if(im.decode)im.decode().catch(()=>{})}})};
@@ -1040,6 +1042,7 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
       raf=requestAnimationFrame(step)};
     slideTo=d=>{if(busy||x0!==null)return;glide(-d*W(),0,d)};
     fill();lay(0);warm();
+    new ResizeObserver(()=>{const g=GAP;gapNow();if(g!==GAP&&x0===null&&!busy)lay(cur)}).observe(pic);
     let x0=null,y0=0,mode=null,swiped=false,trail=[],sc=1,base=0,xs=0;
     const lift=()=>{link.classList.remove('card-lit')};
     pic.addEventListener('touchstart',ev=>{if(ev.touches.length>1){x0=null;return}const t=ev.touches[0];
