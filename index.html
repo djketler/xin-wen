@@ -217,10 +217,15 @@ section.band{padding-block:calc(56px * var(--zoom))}
   .cargo{background:none}
   .cargo > div + div{border-top:1px solid var(--hair)}
   .cargo .one{order:-1}
-  /* one frame for every painting (his ask, 2026-12-04: "so it doesn't keep changing sizes"): a square, no taller than 70% of the screen; each painting is fitted inside it whole */
-  .one-pic{padding:20px;aspect-ratio:1/1;max-height:70svh}
+  /* one frame for every painting (his ask, 2026-12-04: "so it doesn't keep changing sizes"), then taller ("the frame could be taller"): Eikona's 3:4 card, no taller than 72% of the screen; each painting is fitted inside it whole */
+  .one-pic{padding:20px;aspect-ratio:3/4;max-height:72svh}
   .one-plate img{position:absolute;inset:20px;width:calc(100% - 40px);height:calc(100% - 40px);max-width:none;max-height:none;object-fit:contain}
-  .one-cap{flex-direction:column;gap:6px}
+  /* a phone's navigation, simpler (his ask: "too much going on for a mobile phone"): the caption, and ← → beside it; the count and All paintings stay on the computer (Paintings is in the Menu); a swipe on the painting turns it too. The caption keeps room for two lines, so nothing below moves */
+  .one-cap{flex-direction:row;align-items:flex-start;gap:12px}
+  #one-cap{min-height:2.9em}
+  .one-nav{gap:0;margin-right:-8px}
+  .one-nav #one-n,.one-nav .u{display:none}
+  .one-nav button{padding:8px;margin:-8px 0;line-height:inherit}
 }
 
 
@@ -943,6 +948,12 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   const oneTick=()=>{clearTimeout(oneT);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;oneT=setTimeout(()=>{if(!oneHold&&!document.hidden&&document.querySelector('[data-page=home].on'))oneShow(oneI+1,true);oneTick()},7000)};
   document.getElementById('one-prev').onclick=()=>{oneShow(oneI-1,true);oneTick()};
   document.getElementById('one-next').onclick=()=>{oneShow(oneI+1,true);oneTick()};
+  // on a touch screen a sideways swipe on the painting turns it, left for the next, right for the one before; an up-and-down movement is left to scrolling
+  {let x0=null,y0=0,swiped=false;const pic=document.querySelector('.one-pic');
+    pic.addEventListener('touchstart',ev=>{const t=ev.touches[0];x0=t.clientX;y0=t.clientY;swiped=false},{passive:true});
+    pic.addEventListener('touchend',ev=>{if(x0===null)return;const t=ev.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=true;oneShow(oneI+(dx<0?1:-1),true);oneTick()}},{passive:true});
+    document.getElementById('one-link').addEventListener('click',ev=>{if(swiped){ev.preventDefault();swiped=false}});}
   // on the front page the keyboard's ← → flip through the paintings, as the buttons do (his ask, 2026-12-04); not while typing, with a modifier held, or a key held down
   addEventListener('keydown',ev=>{if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')return;
     if(!document.querySelector('[data-page=home].on')||!document.getElementById('lightbox').hidden||ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.target.closest('input,textarea,select,[contenteditable]'))return;
