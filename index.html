@@ -361,6 +361,14 @@ header > div{display:flex!important;justify-content:space-between;align-items:ce
 /* Eikona's card: the picture in a pale mat of one shape; under the hand the mat gives way (pictures always at full strength).
    On a phone a held finger does the same; nothing changes while the page is scrolling. */
 .card-quiet .plate,.card-quiet .one-pic,.card-quiet > img{transition:background-color .5s}
+/* an arrow in a link leans a little the way it points under the mouse: ← to the left, → to the right, ↗ up and out */
+.arr{display:inline-block;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover) and (pointer:fine){
+  a:hover .arr.r,button:hover .arr.r{transform:translateX(.3em)}
+  a:hover .arr.l,button:hover .arr.l{transform:translateX(-.3em)}
+  a:hover .arr.u,button:hover .arr.u{transform:translate(.2em,-.2em)}
+}
+@media (prefers-reduced-motion:reduce){.arr{transition:none}}
 /* the ground's colours are registered, so they morph from one painting's into the next instead of jumping (his ask, 2026-12-04: "change gradually … it should morph") */
 @property --g1{syntax:'<color>';inherits:true;initial-value:transparent}
 @property --g2{syntax:'<color>';inherits:true;initial-value:transparent}
@@ -1174,6 +1182,12 @@ try{if(localStorage.getItem('xw-lang')==='zh')tongue('zh')}catch(e){}
 {let stirT=0;addEventListener('scroll',()=>{root.classList.add('page-stirring');clearTimeout(stirT);stirT=setTimeout(()=>root.classList.remove('page-stirring'),180)},{passive:true});}
 document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const c=e.target.closest('.card-quiet');if(!c)return;c.classList.add('card-lit');const off=()=>{c.classList.remove('card-lit');removeEventListener('pointerup',off);removeEventListener('pointercancel',off)};addEventListener('pointerup',off);addEventListener('pointercancel',off)});
 addEventListener('hashchange',route); route();
+// every arrow in a link or a button is set apart, so that under the mouse it can lean a little the way it points (his ask, 2026-12-04); new or translated words are set apart as they appear
+{const RX=/[←→↗]/,wrap=()=>{document.querySelectorAll('a,button').forEach(el=>{if(!RX.test(el.textContent))return;
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>RX.test(n.nodeValue)&&!n.parentElement.closest('.arr')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP});
+    const ns=[];while(w.nextNode())ns.push(w.currentNode);
+    ns.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split(/([←→↗])/).forEach(part=>{if(!part)return;if(RX.test(part)){const sp=document.createElement('span');sp.className='arr '+(part==='←'?'l':part==='→'?'r':'u');sp.textContent=part;f.appendChild(sp)}else f.appendChild(document.createTextNode(part))});n.replaceWith(f)})})};
+  let q=0;wrap();new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;wrap()})}).observe(document.body,{childList:true,subtree:true,characterData:true});}
 requestAnimationFrame(()=>FADES.forEach(f=>f())); setTimeout(()=>FADES.forEach(f=>f()),600);
 document.getElementById('form').addEventListener('submit',ev=>{ev.preventDefault();
   const v=id=>document.getElementById(id).value.trim(),sel=document.getElementById('f-about');
