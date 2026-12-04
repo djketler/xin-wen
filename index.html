@@ -1088,11 +1088,13 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
     // The rules still hold: it comes to rest on one painting; a swing past its place is stopped within 3% of a painting's width
     let raf=0,busy=false,pending=0,gv=0;
     // a glide caught by a hand: if it was more than halfway to the next painting, that painting becomes the current one, so nothing jumps back
-    // a glide caught by a hand: the painting it was going to counts as reached (so an arrow and then a flick make two), and the strip carries on from where it is
-    const catchGlide=()=>{if(busy){cancelAnimationFrame(raf);busy=false;if(pending){turn(pending);lay(cur+pending*W())}}pending=0;nearest()};
+    // A HAND IS THE REFERENCE (his rule, 2026-12-04: "its reference point is my movement, and whether I let go or not"): a glide a hand catches stops under it,
+    // and the painting nearest the middle at that moment is the one the gesture starts from; it may reach the painting beside that one, never further
+    const catchGlide=()=>{if(busy){und=pending+queue;cancelAnimationFrame(raf);busy=false}queue=0;pending=0;nearest()};
     // whatever painting is nearest the middle is the current one: when quick gestures follow one another the strip can still be travelling, and every gesture counts its one painting from what is in front of the eye (found in testing flicks in quick succession)
     // the strip may be catching up with quick gestures; only when it lags more than a painting and a half is the painting it shows made the current one, so the five places always cover what is on screen (any further and an unloaded place would show at the edge)
-    const nearest=()=>{const w=W();let k=0;while(cur>1.5*w&&k++<4){turn(-1);lay(cur-w)}k=0;while(cur<-1.5*w&&k++<4){turn(1);lay(cur+w)}};
+    // und remembers a painting the catch stepped back from: a quick flick on, the same way, then counts from the one the glide was going to, so each flick in a quick run earns its painting (found testing three flicks in a row)
+    let und=0,queue=0;const nearest=()=>{const w=W();let k=0;while(cur>w/2&&k++<4){turn(-1);lay(cur-w);und++}k=0;while(cur<-w/2&&k++<4){turn(1);lay(cur+w);und--}};
     const glide=(to,v0,dir,calm)=>{cancelAnimationFrame(raf);pending=dir||0;let x=cur-to,v=v0;const w=W();
       if(still||(Math.abs(x)<.5&&Math.abs(v)<.02)){lay(to);if(dir)turn(dir);lay(0);busy=false;pending=0;return}
       const om=calm?.0068:.0078,c=2*om,amax=(calm?.0032:.0045)*w/400,vmax=2.2*w/400,x0=x;let last=performance.now();busy=true;
@@ -1102,20 +1104,24 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
           if(v*x<0){const need=v*v/(2*Math.max(1,Math.abs(x)));if(need>amax*.8)a=-Math.sign(v)*Math.min(need*1.1,amax*6)}
           v+=a*h;v=Math.max(-vmax,Math.min(vmax,v));x+=v*h;
           if(x*x0<0&&Math.abs(x)>.03*w){x=-Math.sign(x0)*.03*w;v*=.5}}
+        // presses waiting their turn are taken one at a time, each once the strip is within half a painting of the one it is going to, so the frame never empties
+        if(queue&&(!pending||Math.sign(queue)===pending)){const sq=Math.sign(queue);if(sq*(to+x)<.5*w){turn(sq);x+=sq*w;queue-=sq}}
         gv=v;lay(to+x);
         if(Math.abs(x)>.25||Math.abs(v)>.004){raf=requestAnimationFrame(step);return}lay(to);if(dir)turn(dir);lay(0);busy=false;pending=0};
       raf=requestAnimationFrame(step)};
-    const rest=()=>{const w=W(),dir=cur<-w/2?1:cur>w/2?-1:0;if(dir){turn(dir);lay(cur+dir*w)}glide(0,0,0)};
-    slideTo=d=>{if(g!==null)return;
+    const rest=()=>{und=0;const w=W(),dir=cur<-w/2?1:cur>w/2?-1:0;if(dir){turn(dir);lay(cur+dir*w)}glide(0,0,0)};
+    slideTo=d=>{if(g!==null)return;und=0;if(!busy)queue=0;
       // pressed again while the paintings are still moving: the one they were heading for counts as reached, and they go on to the next without losing speed (his note: test the unorthodox)
-      if(busy){const v=gv;cancelAnimationFrame(raf);busy=false;if(pending){turn(pending);lay(cur+pending*W())}pending=0;glide(-d*W(),v,d,true);return}
+      // pressed faster than the paintings can move: each press still counts, and waits its turn rather than leaving the strip more than a painting behind (an empty frame, found testing arrow presses in quick succession)
+      if(busy&&(queue||(pending===d&&d*cur>=.5*W()))){queue+=d;return}
+      if(busy){queue=0;const v=gv;cancelAnimationFrame(raf);busy=false;if(pending){turn(pending);lay(cur+pending*W())}pending=0;glide(-d*W(),v,d,true);return}
       glide(-d*W(),0,d,true)};
     // ONE GESTURE, FOR A THUMB, A MOUSE OR A TRACKPAD. The painting moves exactly with the hand, drawn once a frame (his correction, 2026-12-04: "I meant smoothness, not … push-back");
     // it can be taken as far as the painting beside it and there it simply stops (his ask: "when I go fast … only go to the next")
     // the last quarter of the way to the next painting eases in, so a fast hand arrives there softly instead of against a wall; it never goes past
     // THE LIMIT OF ONE GESTURE: within a painting of where the strip is going, either way; the last quarter of the way eases in. If the strip is still catching up from a gesture before,
     // the limit on that side begins where the strip is, so nothing is pulled back and quick gestures add up, one painting each (found testing quick flicks)
-    let LO=-1,HI=1;const Z=()=>.25*W();
+    let LO=-1,HI=1;const Z=()=>.1*W();
     const band=x=>{const z=Z();if(x>HI-z)return HI-z+z*(1-Math.exp(-(x-(HI-z))/z));if(x<LO+z)return LO+z-z*(1-Math.exp(-((LO+z)-x)/z));return x};
     const unband=x=>{const z=Z();if(x>HI-z){const r=Math.min(.9999,(x-(HI-z))/z);return HI-z-z*Math.log(1-r)}if(x<LO+z){const r=Math.min(.9999,((LO+z)-x)/z);return LO+z+z*Math.log(1-r)}return x};
     let g=null,g0=0,u0=0,tgt=0,fol=0,vF=0,lastT=0;
@@ -1125,9 +1131,11 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
     // let go: a quick finish (over 0.45 px/ms in its last moment) goes on to the painting beside it, the way it went, however slowly it began; otherwise it settles on the painting nearest where it was let go. Never further than one
     const end=(vHand,vStart,dmin=-1,dmax=1)=>{if(g===null)return;g=null;cancelAnimationFrame(fol);const w=W();
       let dir=Math.abs(vHand)>.45?(vHand<0?1:-1):(()=>{const p=tgt+vHand*220;return p<-w/2?1:p>w/2?-1:0})();dir=Math.max(dmin,Math.min(dmax,dir));
+      // a flick that caught a glide counts from where the glide was going, either way (on, or straight back), so every flick is heard; the turns beyond the first wait their turn, so the strip is never more than a painting behind
+      let n=dir;if(und&&Math.abs(vHand)>.45)n+=und;und=0;const sn=Math.sign(n);
       // the glide leaves at the speed on screen: the hand's, or, near the next painting where the arrival has begun to ease, the painting's own
-      if(dir){turn(dir);lay(cur+dir*w)}glide(0,vStart!==undefined?vStart:Math.abs(tgt)>.75*w?vF:vHand,0)};
-    const cancel=()=>{if(g===null)return;g=null;cancelAnimationFrame(fol);rest()};
+      while(n&&(still||sn*cur<.5*w)){turn(sn);lay(cur+sn*w);n-=sn}glide(0,vStart!==undefined?vStart:Math.abs(tgt)>.75*w?vF:vHand,0);queue=n};
+    const cancel=()=>{und=0;if(g===null)return;g=null;cancelAnimationFrame(fol);rest()};
     fill();lay(0);warm();
     new ResizeObserver(()=>{const gp=GAP;gapNow();if(gp!==GAP&&g===null&&!busy)lay(cur)}).observe(pic);
     // the hand's speed in its last 40 ms only, so a slow start does not dull a quick finish; nothing if it had stopped
@@ -1166,23 +1174,27 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
     // which may reach the painting beside the one it began from and no further. Only a clearly new swipe after the glide (its movement building over several events) begins a new one
     let sAnchor=null,sT=0,qavg=0,grow=0;
     const rel=()=>{if(sAnchor===null)return 0;let r=(oneI-sAnchor+N)%N;if(r>N/2)r-=N;return r};
-    const wend=()=>{if(!wheeling)return;wheeling=false;clearTimeout(wT);pic.classList.remove('dragging');const now=performance.now();const recent=wtrail.filter(e=>now-e[1]<120);
+    const wend=(fromGlide)=>{if(!wheeling)return;wheeling=false;clearTimeout(wT);pic.classList.remove('dragging');const now=performance.now();const recent=wtrail.filter(e=>now-e[1]<120);
       const vNow=recent.length>1?recent.reduce((t,e)=>t+e[0],0)/Math.max(16,recent[recent.length-1][1]-recent[0][1]):0,r=rel();
       // a quick swipe (its fastest moment over 0.6 px/ms) goes on to the painting beside it; a gentle one settles where it is; never past the one beside where the session began
-      end(Math.abs(wpeak)>.6&&Math.abs(tgt-g0)>24?Math.sign(wpeak)*1:vNow,now-(wtrail.length?wtrail[wtrail.length-1][1]:0)<120?vF:0,-1-r,1-r);wpeak=0;oneHold=!!document.querySelector('.cargo .one:hover');oneTick()};
+      // the fingers lifted into the trackpad's own glide: a flick, the way the glide goes. They stopped instead: it settles where they left it, by where they were last going
+      end(fromGlide===true?Math.sign(vNow||wpeak)*1:vNow,now-(wtrail.length?wtrail[wtrail.length-1][1]:0)<120?vF:0,-1-r,1-r);wpeak=0;oneHold=!!document.querySelector('.cargo .one:hover');oneTick()};
     pic.addEventListener('wheel',ev=>{if(x0!==null||Math.abs(ev.deltaX)<=Math.abs(ev.deltaY))return;ev.preventDefault();
       const d=(ev.deltaMode===1?16:ev.deltaMode===2?W():1)*ev.deltaX,now0=performance.now();
       if(now0-sT>1200)sAnchor=null;sT=now0;
       // after the fingers have lifted, the trackpad's own glide is swallowed, however uneven (two movements merged into one frame, a brief rise, a gap);
       // a new swipe shows itself by building: three movements in a row each well beyond the glide's own, or a turn the other way
-      if(now0<quiet){const a=Math.abs(d),opposite=Math.sign(d)!==Math.sign(lastD)&&a>3;grow=a>qavg*1.6+2?grow+1:0;
-        if(!opposite&&grow<3){qavg=qavg*.7+a*.3;lastD=d;quiet=now0+250;return}
+      if(now0<quiet){const a=Math.abs(d),opposite=Math.sign(d)!==Math.sign(lastD)&&a>.3;grow=a>qavg*1.6+2?grow+1:0;
+        if(!opposite&&grow<3){qavg=qavg*.7+a*.3;quiet=now0+250;return}
         quiet=0;grow=0;sAnchor=null}
-      if(wheeling){mags.push(Math.abs(d));if(mags.length>6)mags.shift();peakD=Math.max(peakD,Math.abs(d));
+      // a glide keeps the swipe's direction: a turn the other way is the hand going back, and starts the count of the fading afresh
+      // a new swipe while the last one still glides: a quick movement that had faded, a pause as the fingers come down again, then movement again. It is its own swipe, and may go on one more painting
+      if(wheeling&&wtrail.length&&now0-wtrail[wtrail.length-1][1]>70&&peakD>=20&&mags.length>=4&&mags[mags.length-1]<peakD*.6&&Math.sign(d)===mags.sgn){wend(true);sAnchor=null}
+      if(wheeling){if(mags.length&&Math.sign(d)!==mags.sgn){mags=[];peakD=0}mags.sgn=Math.sign(d);mags.push(Math.abs(d));if(mags.length>6)mags.shift();peakD=Math.max(peakD,Math.abs(d));
         const fading=mags.length===6&&mags.every((m,i)=>i===0||m<=mags[i-1]+.3)&&mags[5]<mags[0];
-        if(peakD>=10&&fading&&Math.abs(d)<Math.max(3,peakD*.25)){lastD=d;qavg=Math.abs(d);grow=0;quiet=now0+250;wend();return}}
+        if(peakD>=10&&fading&&Math.abs(d)<Math.max(3,peakD*.25)){lastD=d;qavg=Math.abs(d);grow=0;quiet=now0+250;wend(true);return}}
       lastD=d;
-      if(!wheeling){wheeling=true;wpeak=0;acc=0;wtrail=[];mags=[Math.abs(d)];peakD=Math.abs(d);begin();if(sAnchor===null)sAnchor=oneI;
+      if(!wheeling){wheeling=true;wpeak=0;acc=0;wtrail=[];mags=[Math.abs(d)];mags.sgn=Math.sign(d);peakD=Math.abs(d);begin();if(sAnchor===null)sAnchor=oneI;
         // within a session, the way on is closed where the session's one painting has been reached
         const r=rel(),w=W(),z=Z();if(r>=1)LO=Math.min(cur,0)-.06*w;if(r<=-1)HI=Math.max(cur,0)+.06*w;u0=unband(cur);
         pic.classList.add('dragging');pic.dispatchEvent(new Event('untilt'))}
