@@ -1123,8 +1123,8 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
     const begin=()=>{catchGlide();const w=W(),z=Z();HI=Math.max(w,cur+z);LO=Math.min(-w,cur-z);g=0;g0=cur;u0=unband(cur);tgt=cur;vF=0;cancelAnimationFrame(fol);lastT=performance.now();fol=requestAnimationFrame(follow);oneHold=true;clearTimeout(oneT)};
     const move=delta=>{if(g===null)return;g=delta;tgt=band(u0+delta)};
     // let go: a quick finish (over 0.45 px/ms in its last moment) goes on to the painting beside it, the way it went, however slowly it began; otherwise it settles on the painting nearest where it was let go. Never further than one
-    const end=(vHand,vStart)=>{if(g===null)return;g=null;cancelAnimationFrame(fol);const w=W();
-      let dir=Math.abs(vHand)>.45?(vHand<0?1:-1):(()=>{const p=tgt+vHand*220;return p<-w/2?1:p>w/2?-1:0})();
+    const end=(vHand,vStart,dmin=-1,dmax=1)=>{if(g===null)return;g=null;cancelAnimationFrame(fol);const w=W();
+      let dir=Math.abs(vHand)>.45?(vHand<0?1:-1):(()=>{const p=tgt+vHand*220;return p<-w/2?1:p>w/2?-1:0})();dir=Math.max(dmin,Math.min(dmax,dir));
       // the glide leaves at the speed on screen: the hand's, or, near the next painting where the arrival has begun to ease, the painting's own
       if(dir){turn(dir);lay(cur+dir*w)}glide(0,vStart!==undefined?vStart:Math.abs(tgt)>.75*w?vF:vHand,0)};
     const cancel=()=>{if(g===null)return;g=null;cancelAnimationFrame(fol);rest()};
@@ -1161,26 +1161,34 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
     // a trackpad's sideways two-finger swipe moves the paintings as a thumb does (his ask, 2026-12-04); an up-and-down one still scrolls the page.
     // The paintings follow the swipe, its own glide included, as far as the next painting; when that glide fades, or the fingers rest, they settle
     let wheeling=false,wT=0,wtrail=[],quiet=0,lastD=0,wpeak=0,acc=0,mags=[],peakD=0;
-    // after a swipe has settled, the trackpad's leftover glide (small and fading, if a little uneven) is swallowed so one swipe is one painting; a new swipe, whose movement grows past it, is followed at once
-    const wend=()=>{if(!wheeling)return;wheeling=false;clearTimeout(wT);quiet=Math.max(quiet,performance.now()+250);pic.classList.remove('dragging');const now=performance.now();const recent=wtrail.filter(e=>now-e[1]<120);
-      const vNow=recent.length>1?recent.reduce((t,e)=>t+e[0],0)/Math.max(16,recent[recent.length-1][1]-recent[0][1]):0;
-      // a quick swipe (its fastest moment over 0.6 px/ms) goes on to the painting beside it; a gentle one settles where it is
-      end(Math.abs(wpeak)>.6&&Math.abs(tgt-g0)>24?Math.sign(wpeak)*1:vNow,now-(wtrail.length?wtrail[wtrail.length-1][1]:0)<120?vF:0);wpeak=0;oneHold=!!document.querySelector('.cargo .one:hover');oneTick()};
+    // ONE TRACKPAD SESSION, ONE PAINTING (his note, 2026-12-04: it skips "when I drag and almost make it to the next, or when I keep holding even after the next is present").
+    // A trackpad never says when the fingers lift. So everything it does until it falls quiet for 1.2 s, holding still, resting at the next painting, moving on again, an irregular glide, counts as one session,
+    // which may reach the painting beside the one it began from and no further. Only a clearly new swipe after the glide (its movement building over several events) begins a new one
+    let sAnchor=null,sT=0,qavg=0,grow=0;
+    const rel=()=>{if(sAnchor===null)return 0;let r=(oneI-sAnchor+N)%N;if(r>N/2)r-=N;return r};
+    const wend=()=>{if(!wheeling)return;wheeling=false;clearTimeout(wT);pic.classList.remove('dragging');const now=performance.now();const recent=wtrail.filter(e=>now-e[1]<120);
+      const vNow=recent.length>1?recent.reduce((t,e)=>t+e[0],0)/Math.max(16,recent[recent.length-1][1]-recent[0][1]):0,r=rel();
+      // a quick swipe (its fastest moment over 0.6 px/ms) goes on to the painting beside it; a gentle one settles where it is; never past the one beside where the session began
+      end(Math.abs(wpeak)>.6&&Math.abs(tgt-g0)>24?Math.sign(wpeak)*1:vNow,now-(wtrail.length?wtrail[wtrail.length-1][1]:0)<120?vF:0,-1-r,1-r);wpeak=0;oneHold=!!document.querySelector('.cargo .one:hover');oneTick()};
     pic.addEventListener('wheel',ev=>{if(x0!==null||Math.abs(ev.deltaX)<=Math.abs(ev.deltaY))return;ev.preventDefault();
       const d=(ev.deltaMode===1?16:ev.deltaMode===2?W():1)*ev.deltaX,now0=performance.now();
-      // the trackpad's own glide, fading after the fingers lift, is let go once it has handed over: the paintings settle in one movement instead of creeping and then snapping
-      if(now0<quiet&&Math.abs(d)<=Math.abs(lastD)*1.2+1.5){lastD=d;quiet=now0+250;return}
-      if(now0<quiet)quiet=0;
-      // the fingers have lifted only when the trackpad's own glide is fading: after a real swipe (a movement of 10 px or more in one event), six movements each no larger than the last, now under a quarter of the swipe's peak.
-      // A slow drag's small, uneven movements never look like that, so it is followed for as long as the fingers move (his note, 2026-12-04: "when I drag slowly it gives up at a certain point")
+      if(now0-sT>1200)sAnchor=null;sT=now0;
+      // after the fingers have lifted, the trackpad's own glide is swallowed, however uneven (two movements merged into one frame, a brief rise, a gap);
+      // a new swipe shows itself by building: three movements in a row each well beyond the glide's own, or a turn the other way
+      if(now0<quiet){const a=Math.abs(d),opposite=Math.sign(d)!==Math.sign(lastD)&&a>3;grow=a>qavg*1.6+2?grow+1:0;
+        if(!opposite&&grow<3){qavg=qavg*.7+a*.3;lastD=d;quiet=now0+250;return}
+        quiet=0;grow=0;sAnchor=null}
       if(wheeling){mags.push(Math.abs(d));if(mags.length>6)mags.shift();peakD=Math.max(peakD,Math.abs(d));
         const fading=mags.length===6&&mags.every((m,i)=>i===0||m<=mags[i-1]+.3)&&mags[5]<mags[0];
-        if(peakD>=10&&fading&&Math.abs(d)<Math.max(3,peakD*.25)){lastD=d;quiet=now0+250;wend();return}}
+        if(peakD>=10&&fading&&Math.abs(d)<Math.max(3,peakD*.25)){lastD=d;qavg=Math.abs(d);grow=0;quiet=now0+250;wend();return}}
       lastD=d;
-      if(!wheeling){wheeling=true;wpeak=0;acc=0;wtrail=[];mags=[Math.abs(d)];peakD=Math.abs(d);begin();pic.classList.add('dragging');pic.dispatchEvent(new Event('untilt'))}
+      if(!wheeling){wheeling=true;wpeak=0;acc=0;wtrail=[];mags=[Math.abs(d)];peakD=Math.abs(d);begin();if(sAnchor===null)sAnchor=oneI;
+        // within a session, the way on is closed where the session's one painting has been reached
+        const r=rel(),w=W(),z=Z();if(r>=1)LO=Math.min(cur,0)-.06*w;if(r<=-1)HI=Math.max(cur,0)+.06*w;u0=unband(cur);
+        pic.classList.add('dragging');pic.dispatchEvent(new Event('untilt'))}
       acc-=d;move(acc);
       const now=performance.now();const pv=wtrail.length?-d/Math.max(8,now-wtrail[wtrail.length-1][1]):0;if(Math.abs(pv)>Math.abs(wpeak))wpeak=pv;wtrail.push([-d,now]);while(wtrail.length>1&&now-wtrail[0][1]>200)wtrail.shift();
-      // fingers resting on the trackpad send nothing, which looks like letting go: so the slides wait 0.35 s before settling, unless the trackpad's own fading glide has already handed over
+      // fingers resting on the trackpad send nothing, which looks like letting go: so the slides settle after 0.35 s, but the session goes on, so moving again cannot skip a painting
       clearTimeout(wT);wT=setTimeout(wend,350)},{passive:false});
     link.addEventListener('click',ev=>{if(swiped||busy){ev.preventDefault();swiped=false}});
   }else{
