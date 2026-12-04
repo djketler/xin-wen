@@ -227,6 +227,8 @@ section.band{padding-block:calc(56px * var(--zoom))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #one-img{filter:drop-shadow(var(--sx,0px) var(--sy,0px) 18px rgba(0,0,0,calc(var(--sa,0) * 2)))}}
 @media (prefers-reduced-motion:reduce){#one-img{transform:none;filter:none}}
 .one-cap{display:flex;justify-content:space-between;gap:16px;padding:12px calc(20px * var(--zoom)) 40px}
+/* on a computer the caption sits midway between the painting's panel and the foot: as much room above it as the 40px below, where the clock's line keeps its place (his ask, 2026-12-04) */
+@media (min-width:861px){.one-cap{padding-top:40px}}
 .one-nav{display:flex;gap:12px;align-items:baseline;white-space:nowrap}
 /* two groups, not one row of four (his ask, 2026-12-04: "too close"): the pager ← n / 10 → keeps together, All paintings stands apart */
 .one-nav .u{margin-left:calc(32px * var(--zoom))}
