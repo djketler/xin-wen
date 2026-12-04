@@ -204,6 +204,8 @@ section.band{padding-block:calc(56px * var(--zoom))}
 @media (prefers-reduced-motion:reduce){#one-img{transform:none;filter:none}}
 .one-cap{display:flex;justify-content:space-between;gap:16px;padding:12px calc(20px * var(--zoom)) 40px}
 .one-nav{display:flex;gap:14px;align-items:baseline;white-space:nowrap}
+/* the front caption is one line: title · year (his ask, 2026-12-04: a second row "alters the design and the balance"); medium and size are on the work's page. On a computer it never wraps; a title too long for the space ends in an ellipsis */
+@media (min-width:861px){#one-cap{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .one-nav button{background:none;border:0;padding:0 2px;font:inherit;color:var(--ink);cursor:pointer}
 .one-nav #one-n{color:var(--label);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.one-plate img{transition:none}}
@@ -930,7 +932,7 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   const oneImg=document.getElementById('one-img');
   const oneShow=(i,fade)=>{oneI=(i+ONE.length)%ONE.length;const w=ONE[oneI];
     const put=()=>{oneImg.src=w.img;oneImg.alt=plain(w);document.getElementById('one-link').href='#work-'+w.id;
-      document.getElementById('one-cap').innerHTML=`<a href="#work-${w.id}" style="color:var(--ink)">${B(w.t,w.zh)}</a> · ${meta(w)}`;
+      document.getElementById('one-cap').innerHTML=`<a href="#work-${w.id}" style="color:var(--ink)">${B(w.t,w.zh)}</a> · ${w.y||B('<span class="tocome">year</span>','<span class="tocome">年份待补充</span>')}`;
       document.getElementById('one-n').textContent=(oneI+1)+' / '+ONE.length;
       const nx=new Image();nx.src=ONE[(oneI+1)%ONE.length].img;};
     if(!fade){put();return}
