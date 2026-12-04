@@ -149,7 +149,9 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .work-words .ww-title{margin-top:calc(14px * var(--zoom))}
 .work-words .facts{margin-top:calc(28px * var(--zoom));margin-bottom:0}
 /* the facts sit under the work's words, below any note; the third column holds only the way to ask (his ask, 2026-12-04) */
-@media (max-width:860px){.work-words{grid-template-columns:1fr;row-gap:calc(28px * var(--zoom))}}
+/* the way to ask sits level with the way back, at the opposite end of the row (his ask) */
+.work-words .ww-side{justify-self:end;text-align:right}
+@media (max-width:860px){.work-words{grid-template-columns:1fr;row-gap:calc(28px * var(--zoom))}.work-words .ww-side{justify-self:start;text-align:left}}
 .ww-title{font-family:var(--text);font-weight:400;font-size:calc(19px * var(--zoom));letter-spacing:.06em;text-transform:uppercase;margin:calc(22px * var(--zoom)) 0 0;line-height:1.4}
 .ww-zh{margin-top:8px}
 .ww-flags{margin-top:12px;display:grid;gap:4px}
