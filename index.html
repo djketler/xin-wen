@@ -379,7 +379,8 @@ footer{border-top:1px solid var(--hair);display:grid;grid-template-columns:1fr a
 /* the language switch in the same hand: the chosen tongue in a hairline box, no slash */
 .tongue{display:flex;gap:2px;align-items:center}
 .tongue > span{display:none}
-.tongue button{display:flex;align-items:center;justify-content:center;height:24px;padding:0 7px;border:1px solid transparent;background:none;color:var(--label);cursor:pointer;line-height:1;transition:color .2s,border-color .2s}
+/* the letters sit optically centred in the box: DM Mono's line box centres a little high (EN .64px, 中文 .79px, measured from the real baseline), so .08em at the top brings both down by ~.7px (his note, 2026-12-04) */
+.tongue button{display:flex;align-items:center;justify-content:center;height:24px;padding:.08em 7px 0;border:1px solid transparent;background:none;color:var(--label);cursor:pointer;line-height:1;transition:color .2s,border-color .2s}
 .tongue button:hover{color:var(--ink)}
 .tongue button.on{color:var(--ink);border-color:var(--hair)}
 .menu-tools{display:none}
