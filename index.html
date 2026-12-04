@@ -262,12 +262,15 @@ main{display:flex;flex-direction:column}
   .part + .part{border-top:1px solid var(--hair)}
   .part.side{position:static;max-height:none}
 }
-/* Education, where the parts stack but there is room: her words and the workshop photo side by side (his ask, 2026-12-04), the label and the index across both; on a phone they stay one above the other */
+/* Education, where the parts stack but there is room: her words and the workshop photo side by side (his ask, 2026-12-04), the label across both, the index under her words with its foot on the photo's; on a phone they stay one above the other */
 @media (min-width:600px) and (max-width:860px){
   [data-page=education] .part.side{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:start}
-  [data-page=education] .part.side > .lab,[data-page=education] .part.side > .sideindex{grid-column:1/-1}
+  [data-page=education] .part.side > .lab{grid-column:1/-1}
+  [data-page=education] .part.side > .words{grid-column:1;grid-row:2}
   [data-page=education] .part.side > .words > p:first-child{margin-top:0}
-  [data-page=education] .part.side > .side-img{margin-top:0}
+  [data-page=education] .part.side > .side-img{grid-column:2;grid-row:2 / span 2;margin-top:0}
+  /* the index sits under her words, its foot on the photo's foot (his ask) */
+  [data-page=education] .part.side > .sideindex{grid-column:1;grid-row:3;align-self:end;margin:0 0 -.43em} /* the last line's baseline, not its box, on the photo's foot */
 }
 
 /* A part that scrolls on its own fades out above the same 40px of empty space the clock and caption keep;
