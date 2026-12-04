@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en" data-look="e">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xin Wen</title>
+<script>try{var t=localStorage.getItem("xw-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="https://use.typekit.net/wuj3asm.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap">
+<!-- the Chinese wordmark 温欣 in Ma Shan Zheng, a brush regular script (only these two characters are loaded) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E6%B8%A9%E6%AC%A3&display=swap">
+<style>
+/* Layout: Eikona's language, simplified, with the Cargo site's type and three-part front page ("E", built 2026-12-03).
+   Colours are Eikona's day and night tokens, with Cargo's warm white paper. */
+:root{
+  --earth1:hsl(38 48% 66% / .26); --earth2:hsl(14 38% 60% / .18); --earth3:hsl(88 16% 56% / .2); --earth4:hsl(28 30% 42% / .12);
+  --stage:hsl(60 5% 8% / .035);
+  --mat:hsl(60 5% 8% / .05);
+  --mono:"DM Mono","PingFang SC","Hiragino Sans GB","Noto Sans SC",ui-monospace,"Courier New",monospace;
+  --paper:hsl(60 100% 98.6%); --ink:hsl(60 5% 8%); --panel:hsl(46 18% 92%);
+  --muted:hsl(52 4% 36%); --label:hsl(54 4% 43%); --border:hsl(50 6% 76%);
+  --red:hsl(358 28% 44%); --hair:hsl(60 5% 8% / .15);
+  --display:"neue-haas-grotesk-display","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --text:"neue-haas-grotesk-text","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --zoom:clamp(.82, calc(100vw / 1600px), 1.15);
+  --body:calc(17px * var(--zoom));
+  --caps:calc(14px * var(--zoom));
+  --nav:calc(14.5px * var(--zoom));
+  --h1:calc(60px * var(--zoom));
+  --gut:calc(20px * var(--zoom));
+  color-scheme:light;
+}
+/* the light follows the computer unless the reader chooses Day or Night */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --stage:hsl(48 25% 92% / .04);
+  --earth1:hsl(38 40% 48% / .16); --earth2:hsl(14 32% 44% / .13); --earth3:hsl(88 14% 40% / .14); --earth4:hsl(28 26% 30% / .2);
+  --mat:hsl(48 25% 92% / .05);
+  --paper:hsl(60 4% 4%); --ink:hsl(48 25% 92%); --panel:hsl(60 4% 8%);
+  --muted:hsl(50 6% 62%); --label:hsl(48 4% 50%); --border:hsl(55 4% 25%);
+  --red:hsl(358 34% 66%); --hair:hsl(48 25% 92% / .15); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --stage:hsl(48 25% 92% / .04);
+  --earth1:hsl(38 40% 48% / .16); --earth2:hsl(14 32% 44% / .13); --earth3:hsl(88 14% 40% / .14); --earth4:hsl(28 26% 30% / .2);
+  --mat:hsl(48 25% 92% / .05);
+  --paper:hsl(60 4% 4%); --ink:hsl(48 25% 92%); --panel:hsl(60 4% 8%);
+  --muted:hsl(50 6% 62%); --label:hsl(48 4% 50%); --border:hsl(55 4% 25%);
+  --red:hsl(358 34% 66%); --hair:hsl(48 25% 92% / .15); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 var(--body)/1.6 var(--text);-webkit-font-smoothing:antialiased;transition:background .5s,color .5s}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.frame{margin:0 4.4vw;min-height:100vh;border-left:1px solid var(--hair);border-right:1px solid var(--hair);display:flex;flex-direction:column}
+.pad{padding-left:max(16px,var(--gut));padding-right:max(16px,var(--gut))}
+.caps{font-size:var(--caps);letter-spacing:.09em;text-transform:uppercase;color:var(--label);line-height:1.5}
+.tocome{color:var(--red)}
+.link{font-size:var(--caps);letter-spacing:.09em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:2px;display:inline-block}
+.link:hover{color:var(--label)}
+
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;gap:24px;height:calc(104px * var(--zoom));border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--paper);z-index:20;transition:background .5s}
+/* the name: Neue Haas Display, Bold, all lowercase, set tight (his pick, "12 · xin wen") */
+.mark{font-family:var(--display);font-weight:700;font-size:calc(34px * var(--zoom));letter-spacing:-.035em;text-transform:lowercase;line-height:1;white-space:nowrap}
+/* The name goes soft under the hand, as Eikona's mark does (Logo.jsx, .logo-defocus), lighter by his ask: 2px of blur and .82 ink over 620ms, back into focus in 220ms; pointers only; not while the page is being scrolled under a still mouse */
+@media (hover:hover) and (pointer:fine){
+  header .mark{display:inline-block;justify-self:start;transition:filter 220ms cubic-bezier(.5,0,.5,1),opacity 220ms cubic-bezier(.5,0,.5,1)}
+  header .mark:hover{filter:blur(2px);opacity:.82;transition:filter 620ms cubic-bezier(.5,0,.5,1),opacity 620ms cubic-bezier(.5,0,.5,1)}
+  .page-stirring header .mark:hover{filter:none;opacity:1}
+  @media (prefers-reduced-motion:reduce){header .mark,header .mark:hover{transition:none}}
+}
+.mark small{font-family:var(--text);font-size:var(--caps);letter-spacing:.09em;color:var(--label);margin-left:.7em;vertical-align:.25em}
+nav.main{display:flex;gap:calc(30px * var(--zoom));align-items:center}
+nav.main a{font-size:var(--nav);letter-spacing:.09em;text-transform:uppercase;color:var(--label);transition:color .2s}
+nav.main a:hover,nav.main a.on{color:var(--ink)}
+.tools{display:flex;gap:18px;align-items:center;margin-left:calc(14px * var(--zoom))}
+.tools button{background:none;border:0;padding:0;color:var(--label);font:inherit;font-size:var(--caps);letter-spacing:.09em;cursor:pointer}
+.tools button.on{color:var(--ink)}
+.tongue{display:flex;gap:6px;align-items:center}
+.tongue span{color:var(--border)}
+.menu-btn{display:none}
+
+/* page furniture */
+main{flex:1}
+.page{display:none;animation:rise .6s ease both}
+.page.on{display:block}
+@keyframes rise{from{opacity:.0;filter:blur(4px)}to{opacity:1;filter:none}}
+@media (prefers-reduced-motion:reduce){.page{animation:none}body{transition:none}}
+.head{padding-top:calc(72px * var(--zoom));padding-bottom:calc(40px * var(--zoom))}
+h1{font-family:var(--display);font-weight:400;font-size:var(--h1);line-height:1.02;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+h2.rule{font-weight:400;margin:0 0 calc(28px * var(--zoom));padding-bottom:12px;border-bottom:1px solid var(--hair)}
+section.band{padding-block:calc(56px * var(--zoom))}
+.quiet{display:grid;grid-template-columns:1fr 2fr;gap:0 calc(32px * var(--zoom));align-items:start}
+.quiet .words{max-width:36em;font-size:calc(19px * var(--zoom));line-height:1.55}
+.quiet .words p{margin:0 0 1em}
+.index{display:flex;gap:22px;flex-wrap:wrap;margin-top:18px}
+.index a:hover{color:var(--ink)}
+
+/* works */
+.works{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(56px * var(--zoom)) calc(32px * var(--zoom));align-items:end}
+.works.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.work{cursor:pointer;display:block}
+.work.span2{grid-column:span 2}
+.work.span3{grid-column:1 / -1}
+.works{grid-auto-flow:row dense}
+.works.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.works.pairs .work.span2{grid-column:auto}
+.series-note{max-width:40em;margin:-8px 0 calc(32px * var(--zoom));color:var(--muted)}
+.work .plate{display:flex;align-items:flex-end;justify-content:center}
+.work img{width:100%;height:auto;transition:opacity .3s}
+.cap{margin-top:12px;min-height:3.2em}
+.cap .t{color:var(--ink)}
+.year{margin-top:calc(64px * var(--zoom))}
+.year:first-child{margin-top:0}
+
+/* home */
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:calc(32px * var(--zoom))}
+.door img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.door .caps{margin-top:14px}
+.door p{margin:6px 0 12px;max-width:30em}
+
+/* one work, as Eikona shows it: the works on a stage, words below in one column */
+.stage{display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;background:var(--stage);padding-block:calc(45px * var(--zoom));transition:background .5s}
+.stage::-webkit-scrollbar{display:none}
+.stage.alone{justify-content:center;overflow-x:hidden;scroll-snap-type:none}
+.stage figure{scroll-snap-align:center;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;padding-inline:6.5vw}
+.stage button{background:none;border:0;padding:0;cursor:zoom-in;display:block}
+.stage img{display:block;width:auto;height:auto;max-height:70svh;max-width:56vw;object-fit:contain;transition:opacity .2s}
+.stage figure.wide img{max-width:80vw}
+.stage button:hover img{opacity:.92}
+.stage figcaption{margin-top:calc(22px * var(--zoom));display:flex;gap:calc(18px * var(--zoom));align-items:baseline;font-size:var(--caps);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);max-width:56vw}
+.stage figcaption .n{font-family:"Courier New",ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--label)}
+.stage figure:not(.on) figcaption{color:var(--label)}
+.work-words{max-width:840px;margin:calc(56px * var(--zoom)) auto 0;padding-left:max(16px,var(--gut));padding-right:max(16px,var(--gut));box-sizing:content-box}
+.ww-title{font-family:var(--text);font-weight:400;font-size:calc(19px * var(--zoom));letter-spacing:.06em;text-transform:uppercase;margin:calc(22px * var(--zoom)) 0 0;line-height:1.4}
+.ww-zh{margin-top:8px}
+.ww-flags{margin-top:12px;display:grid;gap:4px}
+.facts{margin:calc(28px * var(--zoom)) 0;display:grid;gap:6px}
+.facts div{display:grid;grid-template-columns:7em 1fr;gap:12px;border-top:1px solid var(--hair);padding-top:8px}
+.facts dt{margin:0}.facts dd{margin:0;color:var(--ink)}
+.ww-text{margin-top:calc(36px * var(--zoom))}
+.ww-text p{font-size:calc(18px * var(--zoom));line-height:1.8;margin:0 0 1em}
+.more{margin-top:calc(48px * var(--zoom))}
+.more .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(32px * var(--zoom))}
+.more .cards img{width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--panel)}
+.more .cards .caps{margin-top:12px}
+.lightbox{position:fixed;inset:0;z-index:60;background:var(--paper);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:max(16px,env(safe-area-inset-top,0px)) 16px}
+.lightbox img{max-width:94vw;max-height:94vh;object-fit:contain}
+[hidden]{display:none!important}
+
+/* ===== E, after the Cargo site ===== */
+/* The type: small labels in a typewriter face (DM Mono), in sentence case; titles and running text stay in Neue Haas */
+[data-look] .caps,[data-look] nav.main a,[data-look] .link,[data-look] .stage figcaption,[data-look] .foot-tools button,[data-look] .foot-links a{font-family:var(--mono);text-transform:none;letter-spacing:0;font-size:var(--small);line-height:1.45}
+[data-look] nav.main a{font-size:calc(15px * var(--zoom))}
+[data-look] .ww-title{font-family:var(--mono);text-transform:none;letter-spacing:0;font-size:var(--small);color:var(--ink)}
+[data-look] .facts div,[data-look] .cv-row{font-family:var(--mono);font-size:var(--small)}
+[data-look] .link{border-bottom:0;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+/* No empty margins at the sides */
+.frame{margin:0;border:0}
+/* The front page in three parts: Profile | one painting | CV, on one screen */
+.cargo{display:grid;grid-template-columns:1fr 2.2fr 1fr;align-items:start;font-family:var(--mono);font-size:var(--small);line-height:1.45}
+.cargo > div{padding:calc(20px * var(--zoom)) calc(20px * var(--zoom)) 40px;height:calc(100svh - 104px * var(--zoom));min-height:520px;overflow:auto;scrollbar-width:none}
+.cargo{background:linear-gradient(var(--hair),var(--hair)) calc(100% / 4.2) 0 / 1px 100% no-repeat,linear-gradient(var(--hair),var(--hair)) calc(100% * 3.2 / 4.2) 0 / 1px 100% no-repeat}
+.cargo .lab{color:var(--label);margin-bottom:calc(36px * var(--zoom))}
+.cargo p{margin:0 0 1.2em}
+.cargo a.u{text-decoration:underline;text-underline-offset:3px}
+.cargo .cvc{display:grid;grid-template-columns:7.5em 1fr;gap:4px 12px;padding-block:16px;border-top:1px solid var(--hair)}
+.cargo .cvc:first-child{border-top:0;padding-top:0}
+.cargo > .pin:first-child{display:flex;flex-direction:column}
+.clock{font-family:var(--mono);font-size:var(--small);color:var(--label);font-variant-numeric:tabular-nums;margin-top:auto;padding-top:24px}
+.cargo .one{display:flex;flex-direction:column;padding:0}
+.one-plate{flex:1;min-height:0;display:flex}
+.one-pic{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--stage);padding:calc(40px * var(--zoom));position:relative;overflow:hidden;isolation:isolate}
+/* behind the painting, a slow drift of earth tones in the paper's own key (ochre, clay, sage, umber); it gives way under the hand like any mat */
+.one-pic::before{content:"";position:absolute;inset:-35%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(38% 34% at 22% 30%, var(--earth1), transparent 70%),
+    radial-gradient(34% 40% at 78% 26%, var(--earth2), transparent 70%),
+    radial-gradient(40% 36% at 70% 78%, var(--earth3), transparent 70%),
+    radial-gradient(36% 32% at 26% 76%, var(--earth4), transparent 70%);
+  animation:earth-drift 48s ease-in-out infinite alternate;transition:opacity .5s}
+@keyframes earth-drift{
+  0%{transform:translate(0,0) rotate(0deg) scale(1)}
+  33%{transform:translate(6%,-4%) rotate(8deg) scale(1.06)}
+  66%{transform:translate(-5%,5%) rotate(-6deg) scale(.97)}
+  100%{transform:translate(4%,3%) rotate(12deg) scale(1.04)}}
+@media (hover:hover) and (pointer:fine){.card-quiet:hover .one-pic::before{opacity:0}}
+.card-lit .one-pic::before{opacity:0}
+@media (prefers-reduced-motion:reduce){.one-pic::before{animation:none}}
+.one-plate img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:opacity .45s ease}
+.one-plate img.out{opacity:0}
+/* under the hand the painting leans a little, as a canvas on a wall would: a few degrees toward the mouse, lifted off its ground by a faint shadow; it settles back when the hand goes. Pointers only; still for reduced motion */
+.one-pic{perspective:1600px}
+#one-img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translate3d(var(--tx,0px),var(--ty,0px),0);filter:drop-shadow(var(--sx,0px) var(--sy,0px) 18px rgba(30,22,14,var(--sa,0)));transition:opacity .45s ease,transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1.1s cubic-bezier(.2,.7,.2,1)}
+#one-img.tilting{transition:opacity .45s ease,transform .35s cubic-bezier(.2,.7,.2,1),filter .35s cubic-bezier(.2,.7,.2,1)}
+:root[data-theme="dark"] #one-img{filter:drop-shadow(var(--sx,0px) var(--sy,0px) 18px rgba(0,0,0,calc(var(--sa,0) * 2)))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #one-img{filter:drop-shadow(var(--sx,0px) var(--sy,0px) 18px rgba(0,0,0,calc(var(--sa,0) * 2)))}}
+@media (prefers-reduced-motion:reduce){#one-img{transform:none;filter:none}}
+.one-cap{display:flex;justify-content:space-between;gap:16px;padding:12px calc(20px * var(--zoom)) 40px}
+.one-nav{display:flex;gap:14px;align-items:baseline;white-space:nowrap}
+.one-nav button{background:none;border:0;padding:0 2px;font:inherit;color:var(--ink);cursor:pointer}
+.one-nav #one-n{color:var(--label);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.one-plate img{transition:none}}
+@media (max-width:860px){
+  .cargo{grid-template-columns:1fr}
+  .cargo > div{height:auto;min-height:0;overflow:visible}
+  .cargo{background:none}
+  .cargo > div + div{border-top:1px solid var(--hair)}
+  .cargo .one{order:-1}
+  .one-pic{padding:20px}
+  .one-plate img{max-height:70svh}
+  .one-cap{flex-direction:column;gap:6px}
+}
+
+
+/* Every page in the front page's language: one small typewriter size; a pinned part for the page's label, words and index; hairlines between parts */
+:root{--small:calc(14px * var(--zoom))}
+body{font-family:var(--mono);font-size:var(--small);line-height:1.45}
+.lab{display:block;font:inherit;font-weight:400;letter-spacing:0;color:var(--label);margin:0 0 calc(36px * var(--zoom))}
+.parts{display:grid;grid-template-columns:1fr 3.2fr;align-items:start;flex:1;background:linear-gradient(var(--hair),var(--hair)) calc(100% / 4.2) 0 / 1px 100% no-repeat}
+.parts.three{grid-template-columns:1fr 2.2fr 1fr;background:linear-gradient(var(--hair),var(--hair)) calc(100% / 4.2) 0 / 1px 100% no-repeat,linear-gradient(var(--hair),var(--hair)) calc(100% * 3.2 / 4.2) 0 / 1px 100% no-repeat}
+/* a short page still reaches the footer, so the parts' hairlines meet it */
+main{display:flex;flex-direction:column}
+.page.on{flex:1;display:flex;flex-direction:column}
+.part{padding:calc(20px * var(--zoom)) calc(20px * var(--zoom)) 48px;min-width:0}
+.part.side{position:sticky;top:calc(104px * var(--zoom));max-height:calc(100svh - 104px * var(--zoom));overflow:auto;scrollbar-width:none;transition:top .62s cubic-bezier(.2,.7,.2,1),max-height .62s}
+.hdr-away .part.side{top:0;max-height:100svh}
+.part p{margin:0 0 1.2em;max-width:44em}
+.part .words{font-size:inherit;max-width:none}
+.sideindex{display:grid;gap:3px;margin-top:calc(28px * var(--zoom))}
+.sideindex a{color:var(--label);transition:color .2s}
+.sideindex a:hover{color:var(--ink)}
+.side-img{display:block;width:100%;height:auto;margin-top:8px}
+.sec{padding-bottom:calc(48px * var(--zoom))}
+.parts .part h3{font-family:var(--mono);font-size:var(--small);font-weight:400;letter-spacing:0;line-height:1.45;margin:0 0 8px;color:var(--ink)}
+.series-note,.ww-text p,.quiet .words{font-size:var(--small);line-height:1.6}
+.offer p{color:var(--muted)}
+.parts .cv{display:grid;gap:calc(28px * var(--zoom))}
+.parts .cv-block{grid-template-columns:1fr;gap:8px}
+.parts .cv-row{grid-template-columns:4.5em 1fr}
+.parts .portrait{aspect-ratio:4/5}
+@media (max-width:860px){
+  :root{--small:14px}
+  .parts,.parts.three{grid-template-columns:1fr}
+  .parts,.parts.three{background:none}
+  .part + .part{border-top:1px solid var(--hair)}
+  .part.side{position:static;max-height:none}
+}
+
+/* A part that scrolls on its own fades out above the same 40px of empty space the clock and caption keep;
+   at the end of its scroll the fade lifts, so nothing is ever left cut off */
+.fade-foot{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 120px),transparent calc(100% - 40px));mask-image:linear-gradient(to bottom,#000 calc(100% - 120px),transparent calc(100% - 40px))}
+
+/* Both tongues: the page carries English and Chinese side by side; the one not chosen is hidden */
+:root:not([lang="zh-Hans"]) [lang="zh-Hans"]{display:none!important}
+:root[lang="zh-Hans"] [lang="en"]{display:none!important}
+:root[lang="zh-Hans"] .part p,:root[lang="zh-Hans"] .cargo p,:root[lang="zh-Hans"] .ww-text p,:root[lang="zh-Hans"] .series-note{line-height:1.85;letter-spacing:.02em}
+:root[lang="zh-Hans"] .mark{letter-spacing:.02em}
+
+/* The header on the parts' grid: the name over the left part, the four pages where the next part begins, the language at the right */
+header.pad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);gap:0;padding-left:0;padding-right:0}
+header > .mark{padding-left:calc(20px * var(--zoom))}
+header > div{display:flex!important;justify-content:space-between;align-items:center;padding:0 calc(20px * var(--zoom))}
+.head-tongue button{font-family:var(--mono);font-size:calc(15px * var(--zoom));letter-spacing:0}
+.foot-tools .tongue{display:none}
+@media (max-width:860px){
+  header.pad{display:flex;justify-content:space-between;padding-left:16px;padding-right:16px}
+  header > .mark{padding-left:0}
+  header > div{padding:0}
+  .head-tongue{display:none!important}
+}
+
+/* the four pages are centred on the page, over the centre of the painting (his pick, C) */
+@media (min-width:861px){
+  #nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  header > div{justify-content:flex-end}
+}
+
+
+/* Eikona's card: the picture in a pale mat of one shape; under the hand the mat gives way (pictures always at full strength).
+   On a phone a held finger does the same; nothing changes while the page is scrolling. */
+.card-quiet .plate,.card-quiet .one-pic,.card-quiet > img{transition:background-color .5s}
+@media (hover:hover) and (pointer:fine){
+  .card-quiet:hover .plate,.work.card-quiet:hover .plate,.card-quiet:hover .one-pic{background-color:transparent}
+  .page-stirring .work.card-quiet:hover .plate,.page-stirring .card-quiet:hover .one-pic{background-color:var(--mat);transition:none}
+}
+.card-lit .plate,.work.card-lit .plate,.card-lit .one-pic{background-color:transparent}
+/* and the work's title underlines (his pick: the mat gives way, plus the title) */
+@media (hover:hover) and (pointer:fine){
+  .card-quiet:hover .cap .t,.card-quiet:hover .caps > div:first-child{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+  .page-stirring .card-quiet:hover .cap .t,.page-stirring .card-quiet:hover .caps > div:first-child{text-decoration:none}
+}
+.card-quiet img{transition:opacity .45s}
+@media (prefers-reduced-motion:reduce){.card-quiet img,.card-quiet .plate,.card-quiet .one-pic{transition:none}}
+.works{align-items:start}
+.work.card-quiet .plate{position:relative;display:block;aspect-ratio:3/4;background:var(--mat);overflow:hidden}
+.work.card-quiet .plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:calc(14px * var(--zoom))}
+.work.card-quiet.span2 .plate{aspect-ratio:3/2}
+.work.card-quiet.span3 .plate{aspect-ratio:9/4}
+.works.four .work.card-quiet.span2 .plate{aspect-ratio:3/2}
+.works.pairs .work.card-quiet.span2 .plate{aspect-ratio:3/4}
+.works.pairs .work.card-quiet.span3 .plate{aspect-ratio:3/2}
+.cap{min-height:0}
+/* Paintings: two across (his ask); a wide work takes the whole row, its mat 3:2 so the rows stay even */
+#by-year .works{grid-template-columns:repeat(2,minmax(0,1fr))}
+#by-year .work.span2,#by-year .work.span3{grid-column:1 / -1}
+#by-year .work.card-quiet.span2 .plate,#by-year .work.card-quiet.span3 .plate{aspect-ratio:3/2}
+#by-year .works.pairs .work.span2{grid-column:auto}
+#by-year .works.pairs .work.card-quiet.span2 .plate{aspect-ratio:3/4}
+/* Calligraphy: two across as well */
+#cal-sections .works,#cal-sections .works.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+#cal-sections .work.span2,#cal-sections .work.span3{grid-column:1 / -1}
+#cal-sections .work.card-quiet.span2 .plate,#cal-sections .work.card-quiet.span3 .plate{aspect-ratio:3/2}
+@media (max-width:860px){.work.card-quiet .plate{aspect-ratio:4/5}.work.card-quiet.span2 .plate,.work.card-quiet.span3 .plate,.works.pairs .work.card-quiet.span3 .plate{aspect-ratio:3/2}}
+
+/* 温欣 in brush (his pick, "5 for now"); the Bold Neue Haas has no Chinese */
+:root[lang="zh-Hans"] .mark{font-family:"Ma Shan Zheng","Kaiti SC","STKaiti",serif;font-weight:400;letter-spacing:.02em}
+
+/* exhibitions */
+.show{display:grid;grid-template-columns:1fr 2fr;gap:0 calc(32px * var(--zoom));padding-block:calc(40px * var(--zoom));border-top:1px solid var(--hair)}
+.show:first-child{border-top:0;padding-top:0}
+.show h3{font-family:var(--display);font-weight:400;font-size:calc(26px * var(--zoom));line-height:1.15;margin:4px 0 10px;text-wrap:balance}
+.show p{margin:0 0 16px;max-width:36em}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.views button{background:none;border:0;padding:0;cursor:zoom-in;display:block}
+.views button:first-child{grid-column:1 / -1}
+.views img{width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--panel)}
+.views button:first-child img{aspect-ratio:auto}
+
+/* calligraphy / education */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.strip img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--panel)}
+.event{display:grid;grid-template-columns:1fr 2fr;gap:0 calc(32px * var(--zoom));padding-block:calc(40px * var(--zoom));border-top:1px solid var(--hair)}
+.event:first-of-type{border-top:0;padding-top:0}
+.event h3{font-family:var(--display);font-weight:400;font-size:calc(26px * var(--zoom));line-height:1.15;margin:4px 0 10px}
+.event p{margin:0 0 16px;max-width:36em}
+.offer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(32px * var(--zoom))}
+.offer h3{font-family:var(--display);font-weight:400;font-size:calc(24px * var(--zoom));margin:0 0 8px}
+.offer p{margin:0;color:var(--muted)}
+.next{background:var(--panel);padding:calc(32px * var(--zoom));display:grid;grid-template-columns:1fr 2fr;gap:calc(32px * var(--zoom));transition:background .5s}
+.next h3{font-family:var(--display);font-weight:400;font-size:calc(30px * var(--zoom));margin:6px 0 10px;line-height:1.1}
+.next dl{display:grid;grid-template-columns:7em 1fr;gap:6px 12px;margin:0 0 20px}
+.next dt,.next dd{margin:0}
+
+/* about */
+.cv{display:grid;gap:calc(44px * var(--zoom))}
+.cv-block{display:grid;grid-template-columns:1fr 2fr;gap:0 calc(32px * var(--zoom))}
+.cv-row{display:grid;grid-template-columns:5em 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--hair)}
+.cv-row:last-child{border-bottom:1px solid var(--hair)}
+.cv-row span:first-child{color:var(--label);font-variant-numeric:tabular-nums}
+.cv-row span.tocome{color:var(--red)}
+.portrait{background:var(--panel);aspect-ratio:4/5;display:flex;align-items:center;justify-content:center}
+
+/* contact */
+form{display:grid;gap:18px;max-width:34em}
+label{display:grid;gap:6px}
+input,select,textarea{font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--border);padding:8px 0;border-radius:0}
+textarea{min-height:7em;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-bottom-color:var(--ink)}
+button.send{justify-self:start;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+:focus-visible{outline:1px solid var(--ink);outline-offset:3px}
+
+footer{border-top:1px solid var(--hair);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding-block:28px;margin-top:0;background:var(--paper)}
+.foot-links{display:flex;gap:calc(30px * var(--zoom))}
+.foot-links a{color:var(--label);transition:color .2s}.foot-links a:hover,.foot-links a.on{color:var(--ink)}
+.foot-tools{display:flex;gap:18px;align-items:center;justify-content:flex-end}
+.foot-tools button{background:none;border:0;padding:0;color:var(--label);font:inherit;letter-spacing:.09em;cursor:pointer}
+.foot-tools button.on{color:var(--ink)}
+.light-switch{display:flex;gap:2px;align-items:center}
+.light-switch button{display:flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;border:1px solid transparent;background:none;color:var(--label);cursor:pointer;transition:color .2s,border-color .2s}
+.light-switch button:hover{color:var(--ink)}
+.light-switch button.on{color:var(--ink);border-color:var(--hair)}
+/* the language switch in the same hand: the chosen tongue in a hairline box, no slash */
+.tongue{display:flex;gap:2px;align-items:center}
+.tongue > span{display:none}
+.tongue button{display:flex;align-items:center;justify-content:center;height:24px;padding:0 7px;border:1px solid transparent;background:none;color:var(--label);cursor:pointer;line-height:1;transition:color .2s,border-color .2s}
+.tongue button:hover{color:var(--ink)}
+.tongue button.on{color:var(--ink);border-color:var(--hair)}
+.menu-tools{display:none}
+.menu-tools button{background:none;border:0;padding:0;color:var(--label);font:inherit;cursor:pointer}
+.menu-tools button.on{color:var(--ink)}
+.menu-tools .tongue{display:flex;gap:6px;align-items:center}
+.menu-tools .tongue span{color:var(--border)}
+/* the header goes when scrolling down; the footer comes to a hand at the foot */
+header{transition:transform .62s cubic-bezier(.2,.7,.2,1),background .5s}
+header.away{transform:translateY(-101%)}
+.footer-called{position:fixed;bottom:0;z-index:30;margin:0;transform:translateY(101%);transition:transform .52s cubic-bezier(.2,.7,.2,1);padding-bottom:max(28px,env(safe-area-inset-bottom,0px))}
+.footer-called.up{transform:none}
+
+/* phone */
+@media (max-width:860px){
+  :root{--h1:40px;--body:16px;--caps:11.5px;--nav:13px;--gut:16px}
+  .frame{margin:0;border:0}
+  header{height:72px}
+  nav.main{display:none}
+  .menu-btn{display:block}
+  header.open nav.main{display:flex;flex-direction:column;align-items:flex-start;gap:18px;position:absolute;top:72px;left:0;right:0;background:var(--paper);padding:24px 16px 32px;border-bottom:1px solid var(--hair)}
+  header.open nav.main a{font-size:15px}
+  footer{grid-template-columns:1fr auto;grid-template-areas:'links copy';gap:16px;padding-block:22px calc(22px + env(safe-area-inset-bottom,0px))}
+  footer > span{grid-area:copy}
+  .foot-links{grid-area:links;gap:22px}
+  .foot-tools{display:none}
+  header.open .menu-tools{display:flex;gap:18px;align-items:center;margin-top:8px;padding-top:18px;border-top:1px solid var(--hair);align-self:stretch}
+  header.open .menu-tools button{font-size:15px}
+  .mark small{display:none}
+  .works,.works.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 16px}
+  .work.span2,.work.span3{grid-column:1 / -1}
+.works{grid-auto-flow:row dense}
+.works.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.works.pairs .work.span2{grid-column:auto}
+  .quiet,.event,.next,.cv-block,.doors,.show{grid-template-columns:1fr;gap:16px}
+  .offer{grid-template-columns:1fr;gap:28px}
+  .quiet .words{font-size:16px}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .views{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage figure{padding-inline:8vw}
+  .stage img{max-height:64svh;max-width:80vw}
+  .stage figcaption{max-width:80vw}
+  .ww-text p{font-size:16.5px;line-height:1.75}
+  .more .cards{grid-template-columns:1fr 1fr;gap:16px}
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <header class="pad" id="hdr">
+    <a class="mark" href="#home" data-en="Xin Wen" data-zh="温欣">Xin Wen</a>
+    <div style="display:flex;align-items:center">
+      <nav class="main" id="nav">
+        <a href="#paintings" data-en="Paintings" data-zh="绘画">Paintings</a>
+        <a href="#exhibitions" data-en="Exhibitions" data-zh="展览">Exhibitions</a>
+        <a href="#calligraphy" data-en="Calligraphy" data-zh="书法">Calligraphy</a>
+        <a href="#education" data-en="Education" data-zh="教学">Education</a>
+        <div class="menu-tools caps"><div class="light-switch" role="radiogroup" aria-label="Light"><button type="button" data-theme-set="dark" role="radio" aria-checked="false" aria-label="Night" title="Night"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.2 10.4A5.6 5.6 0 0 1 5.6 2.8a5.6 5.6 0 1 0 7.6 7.6z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg></button><button type="button" data-theme-set="light" role="radio" aria-checked="false" aria-label="Day" title="Day"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M8 1.2v1.8M8 13v1.8M1.2 8H3M13 8h1.8M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M3.2 12.8l1.3-1.3M11.5 4.5l1.3-1.3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></button><button type="button" data-theme-set="system" role="radio" aria-checked="true" aria-label="Same as the computer" title="Same as the computer" class="on"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.8" y="2.6" width="12.4" height="8.4" rx=".6" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M5.6 14h4.8M8 11v3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></button></div><div class="tongue"><button class="en on">EN</button><span>/</span><button class="zh">中文</button></div></div>
+      </nav>
+      <div class="tools">
+        <div class="tongue head-tongue"><button class="en on">EN</button><span>/</span><button class="zh">中文</button></div>
+        <button class="menu-btn caps" id="menu" data-zh="菜单">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <div class="page" data-page="home">
+      <div class="cargo">
+        <div class="pin">
+          <div class="lab" data-zh="简介">Profile</div>
+          <p data-zh="温欣（Xin Wen），1995年出生于中国昆明，在云南长大，现生活并创作于大温哥华地区。她的作品承载着故乡的文化记忆与象征。">Xin Wen (温欣, b. 1995) is a painter in Metro Vancouver. She grew up in Yunnan, China, and her work carries its cultural memory and its symbols.</p>
+          <p data-zh="她以油画创作为主，也以水墨书写与绘画，并教授中国书法。">She paints in oil, and writes and draws in ink. She also teaches Chinese calligraphy.</p>
+          <p><a class="u" href="mailto:v.wen.art@gmail.com">v.wen.art@gmail.com</a><br><span class="tocome" data-zh="Instagram 待补充">Instagram to come</span></p>
+          <p data-zh="&lt;a class=&quot;u&quot; href=&quot;#about&quot;&gt;关于&lt;/a&gt; · &lt;a class=&quot;u&quot; href=&quot;#contact&quot;&gt;联系&lt;/a&gt;"><a class="u" href="#about">About</a> · <a class="u" href="#contact">Contact</a></p>
+          <div class="clock" id="clock" aria-label="Time in Vancouver"></div>
+        </div>
+        <div class="one">
+          <a class="one-plate card-quiet" id="one-link"><span class="one-pic"><img id="one-img" alt=""></span></a>
+          <div class="one-cap"><div id="one-cap"></div><div class="one-nav"><button type="button" id="one-prev" aria-label="Previous painting">←</button><span id="one-n"></span><button type="button" id="one-next" aria-label="Next painting">→</button><a class="u" href="#paintings" data-zh="全部绘画">All paintings</a></div></div>
+        </div>
+        <div class="pin">
+          <div class="lab" data-zh="履历">CV</div>
+          <div id="cargo-cv"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PAINTINGS -->
+    <div class="page" data-page="paintings">
+      <div class="parts">
+        <aside class="part side">
+          <h1 class="lab" data-en="Paintings" data-zh="绘画">Paintings</h1>
+          <nav class="sideindex" id="years" aria-label="Years"></nav>
+        </aside>
+        <div class="part main"><section id="by-year"></section></div>
+      </div>
+    </div>
+
+    <!-- ONE WORK -->
+    <div class="page" data-page="work">
+      <section class="stage" id="stage" aria-label="Works"></section>
+      <div class="work-words" id="work-words"></div>
+      <section class="pad band more" id="more"></section>
+    </div>
+    <div class="lightbox" id="lightbox" hidden><img alt=""></div>
+
+    <!-- EXHIBITIONS -->
+    <div class="page" data-page="exhibitions">
+      <div class="parts">
+        <aside class="part side">
+          <h1 class="lab" data-en="Exhibitions" data-zh="展览">Exhibitions</h1>
+          <nav class="sideindex" id="show-index" aria-label="Exhibitions"></nav>
+        </aside>
+        <div class="part main"><section id="shows"></section></div>
+      </div>
+    </div>
+
+    <!-- CALLIGRAPHY -->
+    <div class="page" data-page="calligraphy">
+      <div class="parts">
+        <aside class="part side">
+          <h1 class="lab" data-en="Calligraphy" data-zh="书法">Calligraphy</h1>
+          <div class="words">
+          <p data-zh="水墨与中国书法是我主要的创作媒介之一。在草书与行书中，笔墨灵动而富有生命；而篆书与小楷，则需要沉稳与耐心。">Ink and Chinese calligraphy are one of my main mediums. The ink comes alive in the cursive and running scripts. The seal script and the small standard script ask for steadiness and patience.</p>
+          <p data-zh="小时候，我常在跑过祖父的书房时匆匆一瞥。直到大学，我才重新回到书法，借此走进自己，也走近自己的根。">As a child I glanced into my grandfather's calligraphy room while running past it. I came back to the art at university, as a way into myself and my roots.</p>
+          <a class="link" href="https://www.youtube.com/@xinwen9534" target="_blank" rel="noopener" data-zh="书体与笔画示范（YouTube）→">Scripts and strokes on YouTube →</a>
+        </div>
+          <nav class="sideindex" aria-label="Sections"><a href="#cal-characters" data-zh="字">Characters</a><a href="#cal-scrolls" data-zh="卷轴">Scrolls</a><a href="#cal-portraits" data-zh="水墨肖像">Ink portraits</a><a href="#cal-drawings" data-zh="水墨画">Ink drawings</a></nav>
+        </aside>
+        <div class="part main"><section id="cal-sections"></section></div>
+      </div>
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="page" data-page="education">
+      <div class="parts">
+        <aside class="part side">
+          <h1 class="lab" data-en="Education" data-zh="教学">Education</h1>
+          <div class="words">
+          <p data-zh="三年多来，我在温哥华中山公园等地教授并现场演示书法，面向各个年龄段的人。每一次课程，既是一堂视觉的课，也是初次执笔的人一次安静的练习。">For more than three years I have taught and performed calligraphy with the Dr. Sun Yat-Sen Classical Chinese Garden and others, for every age. A session is a visual lesson and a quiet exercise for people new to the brush.</p>
+          <p data-zh="我希望让书法这门艺术延续下去，也希望为海外华人家庭——尤其是第二代——提供一个亲身参与的机会。">I want to help keep calligraphy alive, and to give Chinese families abroad, the second generation above all, a way to take part in it.</p>
+        </div>
+          <img src="images/education-workshop.jpg" alt="Xin Wen writing with a brush at a workshop table while a guest watches" class="side-img">
+          <nav class="sideindex" aria-label="Sections"><a href="#edu-next" data-zh="即将举行">Coming up</a><a href="#edu-offer" data-zh="课程与服务">What I offer</a><a href="#edu-past" data-zh="往期活动">Past workshops</a></nav>
+        </aside>
+        <div class="part main">
+      <section class="sec" id="edu-next">
+        <h2 class="rule caps" data-zh="即将举行">Coming up</h2>
+        <div class="next">
+          <img id="ferry-img" alt="Meditative Calligraphy at the Ferry Building Gallery" style="width:100%;aspect-ratio:4/3;object-fit:cover">
+          <div>
+            <div class="caps" data-zh="工作坊 · 渡轮大楼画廊">Workshop · Ferry Building Gallery</div>
+            <h3 data-zh="冥想书法">Meditative Calligraphy</h3>
+            <dl class="caps">
+              <dt data-zh="日期">Date</dt><dd style="color:var(--ink)" data-zh="2月13日 · 中午12点至下午2点 · &lt;span class=&quot;tocome&quot;&gt;年份待确认&lt;/span&gt;">February 13 · 12–2 pm · <span class="tocome">year to confirm</span></dd>
+              <dt data-zh="地点">Place</dt><dd style="color:var(--ink)" data-zh="西温哥华 Argyle 大道 1564 号，The Music Box 楼上工作室">The Music Box, Upstairs Studio, 1564 Argyle Avenue, West Vancouver</dd>
+              <dt data-zh="对象">For</dt><dd style="color:var(--ink)" data-zh="10岁及以上 · 提供全部材料">Ages 10 and up · materials supplied</dd>
+              <dt data-zh="费用">Fee</dt><dd style="color:var(--ink)" data-zh="35 加元 · 课程编号 234626">$35 · course 234626</dd>
+            </dl>
+            <p style="margin:0 0 18px;max-width:34em" data-zh="介绍中国书法这门技艺，以及它作为一种鲜活文化实践的样貌：古代书体、汉字的起源与演变，以及五种主要书体。每位参与者都会亲手书写，并带走一枚书签或钥匙扣。">An introduction to Chinese calligraphy as a technique and a living practice: the ancient scripts, how the characters grew, and the five major styles. Everyone writes, and takes home a bookmark or keychain.</p>
+            <a class="link" href="https://anc.ca.apm.activecommunities.com/westvanrec/activity/search/detail/231592?onlineSiteId=0&from_original_cui=true" target="_blank" rel="noopener" data-zh="在西温哥华报名 →">Register with West Vancouver →</a>
+          </div>
+        </div>
+      </section>
+      <section class="sec" id="edu-offer">
+        <h2 class="rule caps" data-zh="课程与服务">What I offer</h2>
+        <div class="offer">
+          <div data-zh="&lt;h3&gt;工作坊&lt;/h3&gt;&lt;p&gt;为学校、画廊与社区团体开设的动手课程：书体、笔画，以及一件可以带回家的作品。&lt;/p&gt;"><h3>Workshops</h3><p>Hands-on sessions for schools, galleries and community groups: the scripts, the strokes, and a piece to take home.</p></div>
+          <div data-zh="&lt;h3&gt;现场书法&lt;/h3&gt;&lt;p&gt;为节庆与私人活动现场书写，题写成语、诗句、福字以及宾客的名字。&lt;/p&gt;"><h3>Live calligraphy</h3><p>Performances for festivals and private events, with idioms, poems, good-fortune characters and guests' names written on the spot.</p></div>
+          <div data-zh="&lt;h3&gt;水墨肖像&lt;/h3&gt;&lt;p&gt;根据真人或照片为宾客绘制简短的水墨肖像，每幅五到十五分钟。&lt;/p&gt;"><h3>Ink portraits</h3><p>Short ink drawings of guests, from life or from a photograph, made in five to fifteen minutes.</p></div>
+        </div>
+        <div style="margin-top:32px"><a class="link" href="#contact" data-zh="预约工作坊或现场演示 →">Book a workshop or performance →</a></div>
+      </section>
+      <section class="sec" id="edu-past">
+        <h2 class="rule caps" data-zh="往期工作坊与演示">Past workshops and performances</h2>
+        <div id="events"></div>
+      </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="page" data-page="about">
+      <div class="parts three">
+        <aside class="part side">
+          <h1 class="lab" data-en="About" data-zh="关于">About</h1>
+          <div class="portrait"><span class="caps tocome" data-zh="肖像待补充">Portrait to come</span></div>
+        </aside>
+        <div class="part main">
+          <div class="lab" data-zh="艺术家简介">Biography</div>
+          <div class="words">
+          <p data-zh="温欣（Xin Wen），1995年出生于中国昆明，有白族血统，十三岁时移居加拿大。">Xin Wen (温欣, b. 1995) was born in Kunming, in Yunnan, China, and has Bái roots. She moved to Canada at thirteen.</p>
+          <p data-zh="2020年，她获得艾米丽·卡尔艺术与设计大学（Emily Carr University of Art + Design）纯艺学士学位（BFA）；2025年就读于伦敦皇家艺术学院（Royal College of Art）当代艺术暑期学校。她以油画创作为主，也以水墨书写与绘画，并涉猎拼贴、影像与音乐。温欣的作品被加拿大和中国的私人藏家收藏。她目前生活并创作于大温哥华地区。">She took her BFA at Emily Carr University of Art + Design in 2020, and studied at the Royal College of Art's Contemporary Art Summer School in London in 2025. She paints in oil, writes and draws in ink, and has worked in collage, video and music. Her work is in private collections in Canada and China. She lives and works in Metro Vancouver.</p>
+          <p data-zh="她是温哥华非营利艺术机构 &lt;a href=&quot;https://eikona.house&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; style=&quot;border-bottom:1px solid currentColor&quot;&gt;Eikona&lt;/a&gt; 的艺术总监。">She is the artistic director of <a href="https://eikona.house" target="_blank" rel="noopener" style="border-bottom:1px solid currentColor">Eikona</a>, a non-profit art house in Vancouver.</p>
+        </div>
+          <div class="lab" style="margin-top:calc(48px * var(--zoom))" data-zh="艺术家陈述">Statement</div>
+          <div class="words">
+          <p data-zh="我的艺术是对文化记忆和多重身份的探索，通过对身体形态及其所处空间的抽象表现来传达。对我来说，绘画是一种必要的介入方式——它让我能够与记忆和情感的重量互动，而不被其束缚，从而获得自由。我描绘个人经历，融入象征与自我反思，这些作品源于非线性叙事——旅行记忆的片段、与东亚相关的色彩或触动人心的经历碎片。">My art is an exploration of cultural memory and the plurality of identity, expressed through the abstraction of bodily forms and the space they inhabit. For me, the act of painting is a necessary intervention—a way to engage with the weight of my memories and emotions without remaining bound by them—and to set myself free. I paint personal experiences infused with symbols and self-reflection, emerging from nonlinear narratives—snapshots of travel memories, colors tied to East Asia, or fragments of poignant experiences.</p>
+          <p data-zh="我的创作深刻探讨了源自中国哲学对存在本质的反思，以及罗兰·巴特关于“神话”作为建构现实的概念。通过艺术，我探究存在的无常性，借由将身体抽象为一个包含五蕴的容器来表现：色、受、想、行、识。这种方法让我得以呈现那些自然生成或带有抗拒的思想与情感流动，捕捉人类在面对变化时试图抓住连续性的努力。我的画作充满了多层次的象征，体现了对性别、精神、个人韧性和疗愈的探问，构建了一种直观的视觉叙述，邀请观众反思个人与普世的真理。">My practice delves deeply into themes drawn from the philosophical underpinnings of Chinese reflections on the nature of being, and Roland Barthes’ concept of ‘myth’ as a constructed reality. Through my art, I investigate the impermanence of existence, illustrated by the abstraction of the body as a vessel encompassing the five aggregates: form, sensation, perception, mental formations, and consciousness. This approach allows me to portray the stream of thoughts and emotions that arise naturally or with resistance, capturing the human attempt to grasp continuity in the face of change. My paintings, alive with layered symbolism, embody questions of gender, spirituality, personal resilience, and healing, creating an intuitive visual narrative that invites viewers to reflect on both personal and universal truths.</p>
+          <p data-zh="我在云南长大，这个中国西南省份因其深厚的民族文化遗产而闻名，而我白族的少数民族背景为我的艺术注入了文化记忆与象征元素的动态和谐。年少时居住加拿大让我体会到多元文化共存环境中身份的细微差异。在我的作品中，我编织了一种既深具个人性又触及普遍主题的叙事，涵盖了迁徙、归属感和转变，展现了变化、神话与视觉叙事力量之间的舞蹈。从我多样化的影响中汲取灵感，我的艺术成为一个共情与疗愈的空间，邀请观众直面并释放自己内心深处的故事。">Growing up in Yunnan, a Southwest province in China celebrated for its profound ethno-cultural heritage, and my Bai/Bo minority roots imbue my art with a dynamic consonance of cultural memory and symbolism. Moving to Canada at an early age introduced me to the nuances of identity within contexts of multicultural coexistence. Through my work, I weave a narrative that is both deeply personal yet grappling with universal themes of displacement, belonging, and transformation, embodying the dance of change, myth, and the visual power of storytelling. Drawing from my diverse influences, my art becomes a space of empathy and catharsis, inviting viewers to confront and liberate their own embedded stories.</p>
+          <p class="caps" data-zh="温欣，2024年12月">Xin Wen, December 2024</p>
+        </div>
+        </div>
+        <aside class="part side">
+          <div class="lab" data-zh="履历">CV</div>
+          <section class="cv">
+        <div class="cv-block"><div class="caps" data-zh="职务">Positions</div><div>
+          <div class="cv-row"><span class="tocome" data-zh="待补充">Year</span><span data-zh="Eikona 艺术总监，温哥华">Artistic director, Eikona, Vancouver</span></div>
+        </div></div>
+        <div class="cv-block"><div class="caps" data-zh="教育背景">Education</div><div>
+          <div class="cv-row"><span>2025</span><span data-zh="当代艺术暑期学校，英国皇家艺术学院，伦敦">Contemporary Art Summer School, Royal College of Art, London</span></div>
+          <div class="cv-row"><span>2020</span><span data-zh="纯艺学士（BFA），艾米丽·卡尔艺术与设计大学，温哥华">BFA, Emily Carr University of Art + Design, Vancouver</span></div>
+          <div class="cv-row"><span class="tocome" data-zh="待补充">Year</span><span data-zh="基础课程，温哥华电影学院">Foundation program, Vancouver Film School</span></div>
+          <div class="cv-row"><span class="tocome" data-zh="待补充">Year</span><span data-zh="全球彩妆艺术文凭，Blanche Macdonald Centre，温哥华">Diploma, Global Artistry Makeup, Blanche Macdonald Centre, Vancouver</span></div>
+        </div></div>
+        <div class="cv-block"><div class="caps" data-zh="群展">Group exhibitions</div><div>
+          <div class="cv-row"><span>2024</span><span data-zh="&lt;i&gt;Their Views: Art by Emerging Women Artists&lt;/i&gt;，立邦/艺空联盟画廊"><i>Their Views: Art by Emerging Women Artists</i>, Lipont Gallery</span></div>
+          <div class="cv-row"><span>2024</span><span data-zh="&lt;i&gt;15 Minutes of Fame&lt;/i&gt;，ymanifesto"><i>15 Minutes of Fame</i>, ymanifesto</span></div>
+          <div class="cv-row"><span>2023</span><span><i>Peeling States</i></span></div>
+          <div class="cv-row"><span>2022</span><span data-zh="&lt;i&gt;Arta&lt;/i&gt;，阿塔大连艺术画廊，中国大连"><i>Arta</i>, Dalian Art Gallery, Dalian, China</span></div>
+          <div class="cv-row"><span>2022</span><span data-zh="&lt;i&gt;Ensemble&lt;/i&gt;（L&#x27;ensemble de l&#x27;eau des rivières），电影资料馆电影制作展映，Polygon画廊，北温哥华"><i>Ensemble</i> (L'ensemble de l'eau des rivières), Cinematheque Filmmaking Showcase, The Polygon Gallery, North Vancouver</span></div>
+          <div class="cv-row"><span>2018</span><span data-zh="&lt;i&gt;Bodhi Meditation Day&lt;/i&gt;，菩提禅修 &amp; 温哥华综合医院基金会，温哥华"><i>Bodhi Meditation Day</i>, Bodhi Meditation and the VGH &amp; UBC Hospital Foundation, Vancouver</span></div>
+        </div></div>
+        <div class="cv-block"><div class="caps" data-zh="影视">Film</div><div>
+          <div class="cv-row"><span>2023</span><span data-zh="短片《云》&lt;span class=&quot;tocome&quot;&gt;（角色待确认：演员或美术指导）&lt;/span&gt;，于温哥华国际电影节（VIFF）及温哥华亚裔电影节（VAFF）展映"><i>Yun</i>, short film <span class="tocome">(role to confirm: cast or production designer)</span>. Shown at the Vancouver International Film Festival and the Vancouver Asian Film Festival</span></div>
+          <div class="cv-row"><span class="tocome" data-zh="待补充">Year</span><span data-zh="短片 &lt;i&gt;The Faraway Place&lt;/i&gt;，获 Crazy8s 电影社提名"><i>The Faraway Place</i>, short film. Nominated, Crazy8s Film Society</span></div>
+        </div></div>
+        <div class="cv-block"><div class="caps" data-zh="教学与演示">Teaching and performance</div><div>
+          <div class="cv-row"><span class="tocome" data-zh="待补充">Year</span><span data-zh="冥想书法，渡轮大楼画廊，西温哥华">Meditative Calligraphy, Ferry Building Gallery, West Vancouver</span></div>
+          <div class="cv-row"><span data-zh="每年">Yearly</span><span data-zh="中秋节，温哥华中山公园">Mid-Autumn Festival, Dr. Sun Yat-Sen Classical Chinese Garden, Vancouver</span></div>
+          <div class="cv-row"><span class="tocome" data-zh="待补充">Year</span><span data-zh="端午节，温哥华煤港">Duānwǔ, the Dragon Boat Festival, Coal Harbour, Vancouver</span></div>
+          <div class="cv-row"><span class="tocome" data-zh="待补充">Year</span><span data-zh="工作坊课程，Jericho 私立学校">Workshop sessions, Jericho private school</span></div>
+        </div></div>
+        <div class="cv-block"><div class="caps" data-zh="收藏">Collections</div><div>
+          <div class="cv-row"><span></span><span data-zh="加拿大和中国的私人收藏">Private collections in Canada and China</span></div>
+        </div></div>
+      </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="page" data-page="contact">
+      <div class="parts">
+        <aside class="part side">
+          <h1 class="lab" data-en="Contact" data-zh="联系">Contact</h1>
+          <div class="caps" style="display:grid;gap:14px" data-zh="&lt;div&gt;工作室&lt;br&gt;&lt;span style=&quot;color:var(--ink)&quot;&gt;大温哥华地区，不列颠哥伦比亚省&lt;/span&gt;&lt;/div&gt;&lt;div&gt;邮箱&lt;br&gt;&lt;a href=&quot;mailto:v.wen.art@gmail.com&quot; style=&quot;color:var(--ink);text-transform:none;letter-spacing:.02em;user-select:all&quot;&gt;v.wen.art@gmail.com&lt;/a&gt;&lt;/div&gt;&lt;div&gt;Instagram&lt;br&gt;&lt;span class=&quot;tocome&quot;&gt;待补充&lt;/span&gt;&lt;/div&gt;">
+          <div>Studio<br><span style="color:var(--ink)">Metro Vancouver, British Columbia</span></div>
+          <div>Email<br><a href="mailto:v.wen.art@gmail.com" style="color:var(--ink);text-transform:none;letter-spacing:.02em;user-select:all">v.wen.art@gmail.com</a></div>
+          <div>Instagram<br><span class="tocome">to come</span></div>
+        </div>
+        </aside>
+        <div class="part main">
+        <form id="form">
+          <p style="margin:0" data-zh="欢迎咨询作品收藏、委托创作、工作坊与现场演示。">For paintings, commissions, workshops and performances.</p>
+          <label class="caps" for="f-name"><span data-zh="姓名">Name</span><input id="f-name" required></label>
+          <label class="caps" for="f-email"><span data-zh="邮箱">Email</span><input id="f-email" type="email" required></label>
+          <label class="caps" for="f-about"><span data-zh="事由">About</span><select id="f-about"><option data-zh="一幅作品">A painting</option><option data-zh="委托创作">A commission</option><option data-zh="工作坊或现场演示">A workshop or performance</option><option data-zh="其他">Something else</option></select></label>
+          <label class="caps" for="f-msg"><span data-zh="留言">Message</span><textarea id="f-msg"></textarea></label>
+          <button class="send link" type="submit" data-zh="发送">Send</button>
+          <p class="caps" id="sent" hidden data-zh="您的邮件程序应已打开，留言已填好，请在那里发送。如未打开，请直接写信至 v.wen.art@gmail.com。">Your email app should open with your message ready to send. If it doesn't, write to v.wen.art@gmail.com.</p>
+        </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pad caps" id="foot">
+    <span>© 2026 <span data-en="Xin Wen" data-zh="温欣">Xin Wen</span></span>
+    <nav class="foot-links"><a href="#about" data-en="About" data-zh="关于">About</a><a href="#contact" data-en="Contact" data-zh="联系">Contact</a></nav>
+    <div class="foot-tools">
+      <div class="light-switch" role="radiogroup" aria-label="Light"><button type="button" data-theme-set="dark" role="radio" aria-checked="false" aria-label="Night" title="Night"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.2 10.4A5.6 5.6 0 0 1 5.6 2.8a5.6 5.6 0 1 0 7.6 7.6z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg></button><button type="button" data-theme-set="light" role="radio" aria-checked="false" aria-label="Day" title="Day"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M8 1.2v1.8M8 13v1.8M1.2 8H3M13 8h1.8M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M3.2 12.8l1.3-1.3M11.5 4.5l1.3-1.3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></button><button type="button" data-theme-set="system" role="radio" aria-checked="true" aria-label="Same as the computer" title="Same as the computer" class="on"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.8" y="2.6" width="12.4" height="8.4" rx=".6" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M5.6 14h4.8M8 11v3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></button></div>
+      <div class="tongue"><button class="en on">EN</button><span>/</span><button class="zh">中文</button></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+const E='https://base44.app/api/apps/6a3df6cf1a43b9ae5c2c0151/files/mp/public/6a3df6cf1a43b9ae5c2c0151/';
+const e=f=>'img/e/'+f;
+const G='https://cdn.gamma.app/u9i3bxt39oqz3ql/';
+const g=p=>'img/g/'+p.split('/')[0]+'.jpg';
+
+// Both tongues are written into the page; CSS shows the one the reader chose (html lang).
+const B=(en,zh)=>zh&&zh!==en?`<span lang="en">${en}</span><span lang="zh-Hans">${zh}</span>`:en;
+const MZ={'Oil on canvas':'布面油画','Oil on linen':'亚麻布面油画','Oil on canvas board':'板上油画','Oil and pouring medium on Lyocell and cotton':'莱赛尔与棉布上油画、流体媒介','Oil, gouache, pouring medium and marker on canvas':'布面油画、水粉、流体媒介、马克笔','Gouache, pouring medium and marker on canvas':'布面水粉、流体媒介、马克笔','Gouache and pouring medium on canvas':'布面水粉、流体媒介','Oil, ink, charcoal and pouring medium on rice paper and canvas':'宣纸与画布上油画、墨、炭笔、流体媒介','Oil, ink, metallic pen and pouring medium on canvas':'布面油画、墨、金属笔、流体媒介','Ink on paper':'纸本水墨'};
+const sizeZ=s=>s&&s.replace(/ in\b/g,' 英寸').replace(/ cm\b/g,' 厘米').replace(/ ft\b/g,' 英尺').replace('unit to confirm','单位待确认').replace('size to confirm','尺寸待确认');
+const W=f=>'images/works/'+f+'.jpg';
+// Titles, years, media and sizes from her own files (work_xinwen_ .pdf, named files), 2026-12-03.
+// conf:true marks a match to Eikona's picture that V should confirm. span: 2 = two columns, 3 = the whole row.
+const PAINTINGS=[
+  {id:'avidya',t:'Avidyā',zh:'无明',also:'The End Is the Start, the Start Is a Beginning',y:'2024',k:'2024',m:'Oil on canvas',s:'48 × 60 in · 121.9 × 152.4 cm',img:W('end-start')},
+  {id:'spirit-run',t:'Spirit Run',y:'2024',k:'2024',m:'Oil on linen',s:'48 × 48 in · 121.9 × 121.9 cm',img:W('spirit-run')},
+  {id:'blue-candle',t:'Blue Candle',y:'2024',k:'2024',m:'Oil on canvas',s:'27.5 × 19.5 in · 69.9 × 49.5 cm',img:e('b63fb31c3_cliff.png')},
+  {id:'yunnan',t:'Yunnan',y:'2024',k:'2024',m:'Oil and pouring medium on Lyocell and cotton',s:'75 × 65 <span class="tocome">unit to confirm</span>',img:W('yunnan')},
+  {id:'black-sea',t:'Black Sea',y:'2024',k:'2024',m:'Oil, gouache, pouring medium and marker on canvas',s:'20 × 16 in · 50.8 × 40.6 cm',img:W('black-sea')},
+  {id:'river',t:'River',y:'2024',k:'2024',m:'Gouache, pouring medium and marker on canvas',s:'20 × 16 in · 50.8 × 40.6 cm',img:W('river')},
+  {id:'himalayas',t:'Himalayas',y:'2024',k:'2024',m:'Gouache and pouring medium on canvas',s:'16 × 20 in · 40.6 × 50.8 cm',img:W('himalayas')},
+  {id:'arising-seeds',t:'Arising Seeds',y:'2023–24',k:'2024',m:'Oil on canvas',s:'48 × 48 in · 121.9 × 121.9 cm',img:e('ab17abd5e_gravity-grace.png')},
+  {id:'firework',t:'Firework',y:'2023–24',k:'2024',m:'Oil on canvas',s:'45 × 53 in · 114.3 × 134.6 cm',img:e('b3d42d069_grace.png')},
+  {id:'petal-fountain',t:'Petal Fountain',y:'2023–24',k:'2024',m:'Oil on canvas',s:'48 × 48 in · 121.9 × 121.9 cm',img:W('petal-fountain')},
+
+  {id:'why-anything',t:"Why Don't You Say Anything",zh:'你为什么不说话呢',y:'2023',k:'2023',m:'Oil on canvas',s:'24 × 36 in · 61 × 91.4 cm',img:e('9b414dfb0_silence.png')},
+  {id:'consequences',t:'Consequences That All Must Suffer',y:'2023',k:'2023',m:'Oil on canvas',s:'24 × 40 in · 61 × 101.6 cm',img:e('99da7e3a5_gone.png')},
+  {id:'attachment',t:'Attachment',conf:true,y:'2023',k:'2023',m:'Oil on canvas',s:'24 × 40 in · 61 × 101.6 cm',img:e('954f14476_monster.png')},
+  {id:'untitled-chair',t:'Untitled',zh:'无题',y:'2023',k:'2023',m:'Oil on canvas',s:'24 × 40 in · 61 × 101.6 cm',img:W('untitled-chair')},
+  {id:'see',t:'See',conf:true,y:'2023',k:'2023',m:'Oil, ink, charcoal and pouring medium on rice paper and canvas',s:'31.5 × 21.5 in · 80 × 54.6 cm',img:e('c9f4283a3_popular.png')},
+  {id:'modern-chinese',t:'Modern Chinese',y:'2023',k:'2023',m:'Oil, ink, metallic pen and pouring medium on canvas',s:'15 × 30 in · 38.1 × 76.2 cm',img:e('55e167900_wish.png'),span:2},
+
+  {id:'calling',t:'Calling',zh:'呼唤',y:'2022–23',k:'beyond',m:'Oil on canvas',s:'36 × 47 in · 91.4 × 119.4 cm',img:W('calling')},
+  {id:'that-night',t:'That Night',zh:'或许夜风吹过',y:'2022–23',k:'beyond',m:'Oil on canvas',s:'36 × 47 in · 91.4 × 119.4 cm',img:W('that-night')},
+  {id:'started-as-a-deity',t:'Started as a Deity',y:'2022–23',k:'beyond',m:'Oil on canvas',s:'36 × 60 in · 91.4 × 152.4 cm',img:W('started-as-a-deity'),span:2},
+  {id:'omniscient-blossom',t:"Omniscient Blossom of the Red Earth's Son",y:'2022–23',k:'beyond',m:'Oil on linen',s:'36 × 60 in · 91.4 × 152.4 cm',img:W('omniscient-blossom'),span:2},
+  {id:'medusas-dream',t:"Medusa's Dream",y:'2022–23',k:'beyond',m:null,s:'24 × 88 in · 61 × 223.5 cm',img:W('medusas-dream'),span:3},
+  {id:'untitled-strip',t:'<span class="tocome">'+B('Title to come','标题待补充')+'</span>',plain:'Untitled',y:'2022–23',k:'beyond',m:null,s:'<span class="tocome">size to confirm</span>',img:W('untitled-strip'),span:3},
+
+  // Drafts, not listed (Daniel 2026-12-03): Napping in My Dream → Started as a Deity; The Golden Village 01 → Medusa's Dream; Bonechair → Why Don't You Say Anything.
+  {id:'heat-02',t:'Heat 02',y:'2022',k:'2022',m:'Oil on canvas',s:'46 × 54 in · 116.8 × 137.2 cm',img:W('heat-02')},
+  {id:'pierrot',t:'Pierrot',y:'2022',k:'2022',m:'Oil on canvas board',s:null,img:e('8276f6a22_pierrot.png')},
+
+  {id:'waiting-on-god',t:'Waiting On God',y:'2020',k:'2020',m:'Oil on linen',s:'24 × 15.5 in · 61 × 39.4 cm',img:e('47c590e25_abstract.png')},
+  {id:'ambrosia-1',t:'Ambrosia I',y:'2018',k:'2018',m:'Oil on linen',s:'15.5 × 19 in · 39.4 × 48.3 cm',img:e('05329ae24_01.png')},
+  {id:'ambrosia-2',t:'Ambrosia II',y:'2018',k:'2018',m:'Oil on linen',s:'31.5 × 21.5 in · 80 × 54.6 cm',img:e('604938002_ambrosia_ii.png')},
+  {id:'josaphat',t:'Josaphat',y:null,k:'Undated',m:null,s:null,img:e('13e68c15e_buddha.png')},
+];
+const SECTIONS=[
+  {k:'2024',h:'2024'},
+  {k:'2023',h:'2023'},
+  {k:'beyond',h:'Looking Into the Beyond · 2022–23',hz:'往里看 · 2022–23',zh:'往里看',notez:'六幅作品，分为三组，每组由相同大小的绘画组成。在《呼唤》与《或许夜风吹过》中，珍珠串代表他者，而四肢夸张的人物则代表自我。“我想安住在知与不知的彼岸之间。” <span class="caps" style="white-space:nowrap">水曰皿，2023</span>',
+   note:'Six paintings in three pairs, each pair the same size. In <i>Calling</i> and <i>That Night</i>, a string of pearls stands for the other, and the figures with long, stretched limbs for the self. “I want to stay in walks in the beyond of knowing and unknowing.” <span class="caps" style="white-space:nowrap">Xin Wen, 2023</span>'},
+  {k:'2022',h:'2022'},
+  {k:'2020',h:'2020'},
+  {k:'2018',h:'2018'},
+  {k:'Undated',h:'Undated · <span class="tocome">years to come</span>',hz:'未注明年份 · <span class="tocome">年份待补充</span>'},
+];
+const TC='<span class="tocome">'+B('to come','待补充')+'</span>';
+const CONF=' <span class="tocome">'+B('· title to confirm','· 标题待确认')+'</span>';
+const plain=p=>(p.plain||p.t).replace(/"/g,'&quot;');
+const meta=p=>B([p.y||'<span class="tocome">year</span>',p.m||'<span class="tocome">medium</span>',p.s].filter(Boolean).join(' · '),[p.y||'<span class="tocome">年份待补充</span>',MZ[p.m]||p.mz||p.m||'<span class="tocome">媒介待补充</span>',p.sz||sizeZ(p.s)].filter(Boolean).join(' · '));
+const card=p=>`<a class="work card-quiet${p.span?' span'+p.span:''}" href="#work-${p.id}"><div class="plate"><img loading="lazy" src="${p.img}" alt="${plain(p)}" referrerpolicy="no-referrer"></div><div class="cap caps"><div class="t">${B(p.t,p.zh)}${p.conf?CONF:''}</div><div>${meta(p)}</div></div></a>`;
+
+// home: the three parts are filled further down
+document.getElementById('ferry-img').src='img/ferry.jpg';
+
+// paintings: by year, with the series as its own section
+document.getElementById('years').innerHTML=SECTIONS.map(x=>`<a href="#y-${x.k}">${x.k==='beyond'?B('Looking Into the Beyond','往里看'):x.k==='Undated'?B('Undated','未注明年份'):x.k}</a>`).join('');
+document.getElementById('by-year').innerHTML=SECTIONS.map(x=>{const ws=PAINTINGS.filter(p=>p.k===x.k);return `<div class="year" id="y-${x.k}"><h2 class="rule caps">${B(x.h,x.hz)}</h2>${x.note?`<p class="series-note">${B(x.note,x.notez)}</p>`:''}<div class="works${x.k==='beyond'?' pairs':''}">${ws.map(card).join('')}</div></div>`}).join('');
+
+// one work, on Eikona's stage
+const SEC_NAME=k=>{const x=SECTIONS.find(x=>x.k===k);return x?x.h.replace(/<[^>]+>/g,'').replace(/ · years to come/,''):k};
+let ALL=[];
+const SERIES=['beyond']; // explicit series: Looking Into the Beyond // paintings and calligraphy, built after the calligraphy data
+let stageGroup=[], stageActive=null, stageLock=false;
+function wordsFor(w){
+  const isCal=w.cal;
+  const back=isCal?'<a class="caps" href="#calligraphy">'+B('← Calligraphy','← 书法')+'</a>':'<a class="caps" href="#paintings">'+B('← Paintings','← 绘画')+'</a>';
+  const metaLine=B([w.m||'<span class="tocome">medium to come</span>',w.y||'<span class="tocome">year to come</span>'].join(' · '),[MZ[w.m]||w.mz||w.m||'<span class="tocome">媒介待补充</span>',w.y||'<span class="tocome">年份待补充</span>'].join(' · '));
+  const series=w.k==='beyond'?SECTIONS.find(x=>x.k==='beyond'):null;
+  const text=series?`<p>${B(series.note,series.notez)}</p>`:(w.note?`<p>${B(w.note,w.notez)}</p>`:'');
+  return `${back}
+    <div class="caps" style="margin-top:calc(28px * var(--zoom))">${metaLine}</div>
+    <h1 class="ww-title">${B(w.t,w.zh)}</h1>
+    ${w.zh?`<div class="caps ww-zh">${B(w.zh,w.t)}</div>`:''}
+    <div class="ww-flags">
+      ${series?`<a class="caps" href="#y-beyond">${B('From the series Looking Into the Beyond →','出自系列《往里看》→')}</a>`:''}
+      ${w.also?`<div class="caps tocome">${B('Also titled '+w.also+' in her files · to confirm','她的资料中亦题为《'+w.also+'》· 待确认')}</div>`:''}
+      ${w.conf?`<div class="caps tocome">${B('Title to confirm with V','标题待与温欣确认')}</div>`:''}
+    </div>
+    <dl class="facts caps">
+      <div><dt>${B('Size','尺寸')}</dt><dd>${w.s?B(w.s,w.sz||sizeZ(w.s)):TC}</dd></div>
+      <div><dt>${B('Status','状态')}</dt><dd>${TC}</dd></div>
+    </dl>
+    <a class="link" href="#contact">${B('Ask about this '+(isCal?'work':'painting')+' →',isCal?'咨询这件作品 →':'咨询这幅作品 →')}</a>
+    ${text?`<div class="ww-text">${text}</div>`:''}`;
+}
+function moreFor(w){
+  const others=ALL.filter(o=>o.cal===w.cal&&o.k!==w.k);
+  const i=ALL.indexOf(w); const pick=[];
+  for(let j=1;pick.length<3&&j<ALL.length;j++){const o=ALL[(i+j)%ALL.length];if(o.cal===w.cal&&o.k!==w.k&&!pick.includes(o))pick.push(o)}
+  if(!pick.length) return '';
+  return `<h2 class="rule caps">${w.cal?B('More calligraphy','更多书法'):B('More paintings','更多绘画')}</h2><div class="cards">${pick.map(o=>`<a class="card-quiet" href="#work-${o.id}"><img loading="lazy" src="${o.img}" alt="${plain(o)}"><div class="caps"><div style="color:var(--ink)">${B(o.t,o.zh)}</div><div>${[o.cal?B('Calligraphy','书法'):B('Painting','绘画'),o.y].filter(Boolean).join(' · ')}</div></div></a>`).join('')}</div>`;
+}
+function setActive(w,fromScroll){
+  stageActive=w;
+  document.getElementById('work-words').innerHTML=wordsFor(w);
+  document.getElementById('more').innerHTML=moreFor(w);
+  document.querySelectorAll('#stage figure').forEach(f=>f.classList.toggle('on',f.dataset.id===w.id));
+  if(fromScroll){stageLock=true;history.replaceState(null,'','#work-'+w.id);setTimeout(()=>stageLock=false,0)}
+}
+function centre(fig,smooth){const st=document.getElementById('stage');st.scrollTo({left:fig.offsetLeft-(st.clientWidth-fig.offsetWidth)/2,behavior:smooth?'smooth':'auto'})}
+function padStage(){
+  const st=document.getElementById('stage'), f=st.querySelectorAll('figure'); if(!f.length||st.classList.contains('alone')||!st.clientWidth) return;
+  st.style.paddingLeft=Math.max(0,(st.clientWidth-f[0].offsetWidth)/2)+'px';
+  st.style.paddingRight=Math.max(0,(st.clientWidth-f[f.length-1].offsetWidth)/2)+'px';
+}
+function showWork(id){
+  const w=ALL.find(x=>x.id===id); if(!w) return false;
+  // only an explicit series shares the stage; any other work stands alone
+  stageGroup=SERIES.includes(w.k)?ALL.filter(x=>x.k===w.k&&!x.cal):[w];
+  const st=document.getElementById('stage');
+  st.classList.toggle('alone',stageGroup.length===1);
+  st.style.paddingLeft=st.style.paddingRight='';
+  st.innerHTML=stageGroup.map((x,n)=>`<figure data-id="${x.id}"${x.span===3?' class="wide"':''}><button type="button" aria-label="See ${plain(x)} full screen"><img src="${x.img}" alt="${plain(x)}"></button><figcaption>${stageGroup.length>1?`<span class="n">${String(n+1).padStart(2,'0')}</span>`:''}<span>${B(x.t,x.zh)}</span></figcaption></figure>`).join('');
+  setActive(w,false);
+  const go=()=>{padStage();const fig=st.querySelector(`figure[data-id="${w.id}"]`);if(fig)centre(fig,false)};
+  go(); st.querySelectorAll('img').forEach(i=>{if(!i.complete)i.addEventListener('load',go,{once:true})});
+  return true;
+}
+// after a scroll settles, the work at the centre becomes the one described
+let stageT=0;
+document.getElementById('stage').addEventListener('scroll',()=>{clearTimeout(stageT);stageT=setTimeout(()=>{
+  const st=document.getElementById('stage'), mid=st.scrollLeft+st.clientWidth/2;
+  let best=null,d=1e9; st.querySelectorAll('figure').forEach(f=>{const c=f.offsetLeft+f.offsetWidth/2;if(Math.abs(c-mid)<d){d=Math.abs(c-mid);best=f}});
+  if(best&&stageActive&&best.dataset.id!==stageActive.id) setActive(ALL.find(x=>x.id===best.dataset.id),true);
+},140)},{passive:true});
+// a press: the work at the centre opens full screen; one beside it comes to the centre
+document.getElementById('stage').addEventListener('click',ev=>{
+  const b=ev.target.closest('button'); if(!b) return; const f=b.closest('figure');
+  if(stageActive&&f.dataset.id!==stageActive.id){centre(f,true);return}
+  const lb=document.getElementById('lightbox'); lb.querySelector('img').src=f.querySelector('img').src; lb.querySelector('img').alt=f.querySelector('img').alt; lb.hidden=false;
+});
+document.getElementById('lightbox').addEventListener('click',function(){this.hidden=true});
+addEventListener('keydown',ev=>{
+  const lb=document.getElementById('lightbox');
+  if(ev.key==='Escape'&&!lb.hidden){lb.hidden=true;return}
+  if(!document.querySelector('[data-page=work].on')||!stageActive||ev.target.closest('input,textarea,select')) return;
+  if(ev.key==='ArrowRight'||ev.key==='ArrowLeft'){const i=stageGroup.indexOf(stageActive)+(ev.key==='ArrowRight'?1:-1);const t=stageGroup[i];if(t){centre(document.querySelector(`#stage figure[data-id="${t.id}"]`),true)}}
+});
+new ResizeObserver(()=>{if(!stageActive)return;padStage();const f=document.querySelector(`#stage figure[data-id="${stageActive.id}"]`);if(f&&!document.getElementById('stage').classList.contains('alone'))centre(f,false)}).observe(document.getElementById('stage'));
+
+// calligraphy
+const CAL=[
+  {id:'cal-characters',h:'Characters',hz:'字',note:'Fú (good fortune) and other characters for the new year, in ink on red paper.',notez:'红纸上的“福”字与其他新年吉字，以墨书写。',cls:'four',imgs:['8f6d4ad39ff641eaaa311363ed2ca95f/original/IMG_2417.jpg','b620290cd77e42c998d18f9f53a99c51/original/IMG_2416.jpg','50a43cf17dca48bdbbd4d8af57c2823a/original/IMG_2414.jpg','08aa97b5123146938c4fd2f8a8d88209/original/IMG_2412.jpg','632702842577440c93a5296d981e1d33/original/IMG_2413.jpg','eed8a535b23c479281eab5e8cc7cc711/original/IMG_2411.jpg','1e3f73e0de704c4dba1d58b89f39c4ba/original/IMG_2418.jpg','830fa02ff3334c7c8f66435ebebe6ec6/original/IMG_4847.jpg']},
+  {id:'cal-scrolls',h:'Scrolls',hz:'卷轴',note:'Silk scroll paintings, seal script, and a long scroll in ink.',notez:'绢本卷轴画、篆书，以及一幅水墨长卷。',cls:'',imgs:[{u:'images/ink/water-mirrors-dream.jpg',t:'Water Mirrors Dream',m:'2022 · Ink on paper · 35 × 335 cm',span:3},{u:'images/ink/scroll-gold.jpg',span:3},'ac98507490244620b481bcc0c0eef93c/original/IMG_4884.jpg','5263ec9f398741628673184343341cec/original/IMG_4885.jpg']},
+  {id:'cal-portraits',h:'Ink portraits',hz:'水墨肖像',note:'Portraits in ink, with names written in calligraphy.',notez:'水墨肖像，配以书法题写的名字。',cls:'',imgs:['18b850e772b64343915d0bb1c6252e3e/original/Screen-Shot-2023-12-25-at-4.50.54-AM.png','6cd8f43983e44681975ffcdcede56567/original/Screen-Shot-2023-12-25-at-4.51.45-AM.jpg','38aaa54543c74600ad0517fe0287e901/original/IMG_4856.jpg']},
+  {id:'cal-drawings',h:'Ink drawings',hz:'水墨画',note:'Drawings in ink and colour.',notez:'水墨与设色绘画。',cls:'four',imgs:[{u:'images/ink/untitled-11x14.jpg',t:'Untitled',zh:'无题',m:'2021 · Ink on paper · 11 × 14 in'},{u:'images/ink/ink-strip.jpg',span:2},'images/ink/ink-drawing.jpg','images/ink/buddha-print.jpg','ab43805f0981436aa335150161b91fcf/original/IMG_4369.jpg','5957b09b0a9b48d4b614940f356ffe52/optimized/IMG_2718.jpg','a45fa7df000c46678439e2800752578e/optimized/IMG_2793.jpg','cc4e91c4f2ce495d8d52da2a468f1885/optimized/IMG_2880.jpg']},
+];
+const CAL_WORKS=[];
+CAL.forEach(sec=>sec.imgs.forEach((x,n)=>{const o=typeof x==='string'?{u:x}:x;CAL_WORKS.push({id:sec.id+'-'+(n+1),cal:true,k:sec.id,t:o.t||'<span class="tocome">'+B('Title to come','标题待补充')+'</span>',zh:o.zh,plain:o.t||sec.h,notez:sec.notez,y:o.m?o.m.split(' · ')[0]:null,m:o.m?o.m.split(' · ')[1]:null,s:o.m?o.m.split(' · ')[2]:null,span:o.span,note:sec.note,img:o.u.startsWith('images/')?o.u:g(o.u)})}));
+ALL=PAINTINGS.concat(CAL_WORKS);
+document.getElementById('cal-sections').innerHTML=CAL.map(sec=>`<div class="year" id="${sec.id}"><h2 class="rule caps">${B(sec.h,sec.hz)}</h2><p style="margin:-8px 0 28px;color:var(--muted)">${B(sec.note,sec.notez)}</p><div class="works ${sec.cls}">${CAL_WORKS.filter(w=>w.k===sec.id).map(w=>`<a class="work card-quiet${w.span?' span'+w.span:''}" href="#work-${w.id}"><div class="plate"><img loading="lazy" src="${w.img}" alt="${plain(w)}"></div><div class="cap caps"><div class="t">${B(w.t,w.zh)}</div><div>${w.y?meta(w):B('Year · medium · size','年份 · 媒介 · 尺寸')}</div></div></a>`).join('')}</div></div>`).join('');
+
+// exhibitions: the shows in her CV, newest first; installation views where she has them
+const SHOWS=[
+  {y:'2024',t:'Their Views: Art by Emerging Women Artists',where:'Lipont Gallery',wz:'立邦/艺空联盟画廊',p:'A group show of four artists.',pz:'四位艺术家的联展。',
+   links:[[B('Lipont Gallery','立邦/艺空联盟画廊'),'https://www.lipontgallery.ca/exhibitions/their-views-art-by-emerging-women-artists/'],[B('Virtual tour','线上虚拟展厅'),'https://my.matterport.com/show/?m=kqMEcHQRUen']],
+   views:['dsc01930','dsc01923','dsc01924','dsc01926','dsc01928','dsc01931','dsc01933']},
+  {y:'2024',t:'15 Minutes of Fame',where:'ymanifesto',links:[['ymanifesto','https://www.ymanifesto.net/en/copy-of-gongmo-zhou-1']]},
+  {y:'2023',t:'Peeling States',where:null},
+  {y:'2022',t:'Arta',where:'Dalian Art Gallery, Dalian, China',wz:'阿塔大连艺术画廊，中国大连'},
+  {y:'2022',t:'Ensemble (L\'ensemble de l\'eau des rivières)',where:'Cinematheque Filmmaking Showcase, The Polygon Gallery, North Vancouver',wz:'电影资料馆电影制作展映，Polygon画廊，北温哥华',links:[[B('The Polygon Gallery','Polygon画廊'),'https://thepolygon.ca/event/cinematheque-filmmaking-showcase/']]},
+  {y:'2018',t:'Bodhi Meditation Day',where:'Bodhi Meditation and the VGH & UBC Hospital Foundation, Vancouver',wz:'菩提禅修 & 温哥华综合医院基金会，温哥华'},
+];
+document.getElementById('show-index').innerHTML=SHOWS.map((x,i)=>`<a href="#show-${i+1}">${x.y} · ${x.t}</a>`).join('');
+document.getElementById('shows').innerHTML=SHOWS.map((x,i)=>`<div class="show" id="show-${i+1}"><div class="caps"><div>${x.y} · ${B('Group exhibition','群展')}</div><div>${x.where?B(x.where,x.wz):'<span class="tocome">'+B('place to come','地点待补充')+'</span>'}</div></div><div><h3>${x.t}</h3>${x.p?`<p>${B(x.p,x.pz)}</p>`:''}${x.links?`<div class="index caps" style="margin-top:0">${x.links.map(([n,u])=>`<a class="link" href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div>`:''}${x.views?`<div class="views">${x.views.map((v,i)=>`<button type="button" class="card-quiet" aria-label="See installation view ${i+1} full screen"><img loading="lazy" src="images/install/${v}.jpg" alt="Installation view ${i+1}, ${x.t.replace(/"/g,'&quot;')}, ${x.where}"></button>`).join('')}</div>`:`<div class="caps tocome" style="margin-top:4px">${B('Installation views to come','展览现场图待补充')}</div>`}</div></div>`).join('');
+document.getElementById('shows').addEventListener('click',ev=>{const b=ev.target.closest('.views button');if(!b)return;const i=b.querySelector('img');const lb=document.getElementById('lightbox');lb.querySelector('img').src=i.src;lb.querySelector('img').alt=i.alt;lb.hidden=false});
+
+// education, past
+const EVENTS=[
+  {h:'Calligraphy classes',hz:'书法课',where:'<span class="tocome">place to confirm</span> · a classical Chinese garden, Vancouver',wz:'<span class="tocome">地点待确认</span> · 温哥华的一座中国古典园林',when:null,p:'Small classes at long tables: a talk at the screen, then everyone writes with the brush.',pz:'小班授课，围坐长桌：先在屏幕前讲解，再由每个人提笔书写。',local:true,imgs:['images/class/l1008515.jpg','images/class/l1008518.jpg','images/class/l1008490.jpg','images/class/l1008534.jpg']},
+  {h:'Mid-Autumn Festival',hz:'中秋节',where:'Dr. Sun Yat-Sen Classical Chinese Garden, Vancouver',wz:'温哥华中山公园',when:'Every year',whz:'每年',p:'More than a thousand guests from Vancouver and around the world line up for good-fortune characters, poems and their names. Some sit for five to fifteen minutes for a short ink drawing to take home.',pz:'每年都有一千多位来自温哥华和世界各地的宾客排队求写福字、诗句或自己的名字；也有人静坐五到十五分钟，等一幅简短的水墨画带回家。',imgs:['6bec6db8a9c044c1a676b052774f14aa/original/20230929_183957.jpg','c2f25498e8924b07a6918bfaca2743d2/original/20230929_214624.jpg','668853f1613a4261ad044d02f1fdc934/original/IMG_2409.jpg','8fc8b29b616f47498e3b7ae0c9d31703/original/IMG_2410.jpg']},
+  {h:'Duānwǔ, the Dragon Boat Festival',hz:'端午节',where:'Coal Harbour Park, Vancouver',wz:'温哥华煤港公园',when:null,p:'Writing at an open table by the water, for children and families.',pz:'在水边的长桌旁，为孩子和家庭现场书写。',imgs:['64205717444d4c75b8fbadeefed0df4c/original/IMG_4866.jpg','47a388e56bf346d98d8c791df3bc1e57/original/IMG_4864.jpg','2e100daf87ea4daa83a9f59647177cb2/original/IMG_4874.png','623cd6db2de94839bd86ec33b5b0ec87/original/IMG_4863.jpg']},
+  {h:'Workshop sessions',hz:'工作坊课程',where:'Jericho private school',wz:'Jericho 私立学校',when:null,p:'Calligraphy lessons in the classroom.',pz:'在课堂上教授书法。',imgs:['0d4eb1c138c5421c93942bb5c0b2b9c5/original/WechatIMG6948.jpg','8c67fa29784c4d65b69e66ffbca28eb6/original/WechatIMG6951.jpg','06e49672d5b34497a6fce9a35ad8a085/original/WechatIMG6954.jpg','2bb04c0fca53436ab9c8733614e735c9/original/IMG_4877.jpg']},
+  {h:'PetroChina International networking reception',hz:'中国石油国际交流招待会',where:'Dr. Sun Yat-Sen Classical Chinese Garden, Vancouver',wz:'温哥华中山公园',when:null,p:'Guests practised and wrote, and took home a piece written or drawn for them as a keepsake of Vancouver.',pz:'宾客们亲手练习书写，也带走为他们书写或绘制的作品，作为温哥华之行的纪念。',imgs:['56e0ae50ca8043408900eeac25478c90/original/IMG_4991.jpg','c296588322c94936ac67a1f42052c2a3/optimized/IMG_4972.jpg','bbb910d981f140928965882a702c2907/original/IMG_4843.jpg','1cefe4d047d44d7fb2d7b48aaa636b31/optimized/IMG_4981.jpg']},
+  {h:'Seal and silk scroll painting, read and shown',hz:'篆书与绢本卷轴画的解读与展示',where:null,when:null,p:'A reading and showing of seal script and scroll painting.',pz:'篆书与卷轴画的解读与展示。',imgs:['bf7b5d4ccc2e4c48836036824f3a3b34/original/IMG_4870.jpg','281584fec6da48d3850c6cf73c79df45/original/IMG_4869.jpg','7409c3adc4814db698b7d65c8a7ff214/original/IMG_4871.jpg','016ff98a6d6347228d604673fa1d3a57/original/IMG_4872.jpg']},
+];
+document.getElementById('events').innerHTML=EVENTS.map(v=>`<div class="event"><div class="caps"><div>${v.when?B(v.when,v.whz):'<span class="tocome">'+B('date to come','日期待补充')+'</span>'}</div><div>${v.where?B(v.where,v.wz):'<span class="tocome">'+B('place to come','地点待补充')+'</span>'}</div></div><div><h3>${B(v.h,v.hz)}</h3><p>${B(v.p,v.pz)}</p><div class="strip">${v.imgs.map(u=>`<img loading="lazy" src="${u.startsWith('images/')?u:g(u)}" alt="${v.h}">`).join('')}</div></div></div>`).join('');
+
+// routing
+const pages=[...document.querySelectorAll('.page')];
+function route(){
+  if(stageLock) return;
+  let h=(location.hash||'#home').slice(1), page=h, anchor=null;
+  if(h.startsWith('work-')){page=showWork(h.slice(5))?'work':'paintings'}
+  else if(h.startsWith('y-')){page='paintings';anchor=h}
+  else if(h.startsWith('cal-')){page='calligraphy';anchor=h}
+  else if(h.startsWith('edu-')){page='education';anchor=h}
+  else if(h.startsWith('show-')){page='exhibitions';anchor=h}
+  if(!pages.some(p=>p.dataset.page===page)) page='home';
+  pages.forEach(p=>p.classList.toggle('on',p.dataset.page===page));
+  hdr.classList.remove('away'); document.documentElement.classList.remove('hdr-away'); called.classList.remove('up');
+  document.querySelectorAll('nav.main a, .foot-links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(page==='work'?(stageActive&&stageActive.cal?'calligraphy':'paintings'):page)));
+  document.getElementById('hdr').classList.remove('open');
+  if(anchor){const el=document.getElementById(anchor);if(el){const y=el.getBoundingClientRect().top+scrollY-document.getElementById('hdr').offsetHeight-16;scrollTo({top:y,behavior:'smooth'});return}}
+  scrollTo(0,0);
+}
+
+// night, tongue, menu, form
+const root=document.documentElement;
+// the light: 'system' follows the computer (the default); 'dark' and 'light' are the reader's own choice, kept on this device
+function setLight(m){if(m==='system')delete root.dataset.theme;else root.dataset.theme=m;document.querySelectorAll('[data-theme-set]').forEach(x=>{const on=x.dataset.themeSet===m;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});try{localStorage.setItem('xw-theme',m)}catch(e){}}
+try{setLight(localStorage.getItem('xw-theme')||'system')}catch(e){setLight('system')}
+function tongue(t){document.querySelectorAll('[data-zh]').forEach(el=>{if(el.dataset.enHtml===undefined)el.dataset.enHtml=el.dataset.en!==undefined?el.dataset.en:el.innerHTML;el.innerHTML=t==='zh'?el.dataset.zh:el.dataset.enHtml});try{localStorage.setItem('xw-lang',t)}catch(e){}document.querySelectorAll('[data-theme-set]').forEach(x=>{const L={dark:['Night','夜间'],light:['Day','日间'],system:['Same as the computer','跟随电脑设置']}[x.dataset.themeSet][t==='zh'?1:0];x.title=L;x.setAttribute('aria-label',L)});root.lang=t==='zh'?'zh-Hans':'en';document.querySelectorAll('.en').forEach(b=>b.classList.toggle('on',t==='en'));document.querySelectorAll('.zh').forEach(b=>b.classList.toggle('on',t==='zh'))}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button'); if(!b) return;
+  if(b.dataset.themeSet) setLight(b.dataset.themeSet);
+  if(b.classList.contains('en')) tongue('en');
+  if(b.classList.contains('zh')) tongue('zh');
+});
+
+// The header: shown at the top; goes on a scroll down; back on a scroll up or at the top edge;
+// goes when the reader sits a while further down. As on Eikona (lib/scrollAway).
+const hdr=document.getElementById('hdr');
+const mouse=matchMedia('(hover:hover) and (pointer:fine)');
+let lastY=scrollY, handOnHeader=false, restT=0;
+const away=v=>{hdr.classList.toggle('away',v&&!handOnHeader&&!hdr.classList.contains('open'));document.documentElement.classList.toggle('hdr-away',hdr.classList.contains('away'))};
+function rest(){clearTimeout(restT);restT=setTimeout(function sit(){ if(scrollY>2*hdr.offsetHeight){ if(handOnHeader){restT=setTimeout(sit,700)} else away(true) } },1800)}
+addEventListener('scroll',()=>{
+  const y=scrollY, h=hdr.offsetHeight;
+  if(y<h) away(false); else if(y>lastY+4) away(true); else if(y<lastY-4) away(false);
+  lastY=y; rest(); dropFooter(y);
+},{passive:true});
+hdr.addEventListener('mouseenter',()=>handOnHeader=true);
+hdr.addEventListener('mouseleave',()=>{handOnHeader=false;if(scrollY>hdr.offsetHeight)rest()});
+
+// The footer: the page's own at the end; anywhere else a copy rises when the hand reaches the foot.
+const foot=document.getElementById('foot');
+const called=foot.cloneNode(true); called.removeAttribute('id'); called.classList.add('footer-called'); called.setAttribute('aria-hidden','true');
+document.querySelector('.frame').appendChild(called);
+function placeCalled(){const r=document.querySelector('.frame').getBoundingClientRect();called.style.left=r.left+'px';called.style.width=r.width+'px'}
+placeCalled(); addEventListener('resize',placeCalled);
+let downT=0, upAt=0;
+const ownInView=()=>foot.getBoundingClientRect().top<innerHeight;
+function dropFooter(y){ if(called.classList.contains('up')&&Math.abs(y-upAt)>30) called.classList.remove('up') }
+addEventListener('mousemove',ev=>{
+  if(!mouse.matches) return;
+  if(ev.clientY<=8 && scrollY>0) away(false);
+  const H=innerHeight, onEmpty=!(ev.target.closest&&ev.target.closest('a,button,input,select,textarea,img,label'));
+  const atFoot=ev.clientY>=H-8 || (ev.clientY>=H-36 && onEmpty);
+  if(atFoot && !ownInView()){ clearTimeout(downT); if(!called.classList.contains('up')){called.classList.add('up');upAt=scrollY} }
+  else if(called.classList.contains('up') && ev.clientY < H-called.offsetHeight){ clearTimeout(downT); downT=setTimeout(()=>called.classList.remove('up'),320) }
+  else if(called.classList.contains('up')) clearTimeout(downT);
+});
+document.getElementById('menu').onclick=()=>document.getElementById('hdr').classList.toggle('open');
+// the front page's three parts: the CV from About, one painting that shuffles, a clock in Vancouver time
+{
+  // the CV from About, in both tongues (each cell carries its Chinese in data-zh)
+  const BZ=el=>B(el.innerHTML,el.dataset.zh);
+  document.getElementById('cargo-cv').innerHTML=[...document.querySelectorAll('.cv .cv-block')].map(b=>{const h=b.querySelector(':scope > .caps');return `<div class="cvc"><div>${BZ(h)}</div><div>${[...b.querySelectorAll('.cv-row')].map(r=>{const c=r.children;return `${BZ(c[1])}<br><span style="color:${c[0].classList.contains('tocome')?'var(--red)':'var(--label)'}">${BZ(c[0])}</span>`}).join('<br><br>')}</div></div>`}).join('');
+  // the front painting shuffles through her paintings published on Eikona
+  const ONE=['why-anything','consequences','attachment','josaphat','arising-seeds','firework','waiting-on-god','pierrot','ambrosia-1','ambrosia-2'].map(id=>PAINTINGS.find(p=>p.id===id)).filter(Boolean);
+  for(let i=ONE.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ONE[i],ONE[j]]=[ONE[j],ONE[i]]}
+  let oneI=0, oneT=0, oneHold=false;
+  const oneImg=document.getElementById('one-img');
+  const oneShow=(i,fade)=>{oneI=(i+ONE.length)%ONE.length;const w=ONE[oneI];
+    const put=()=>{oneImg.src=w.img;oneImg.alt=plain(w);document.getElementById('one-link').href='#work-'+w.id;
+      document.getElementById('one-cap').innerHTML=`<a href="#work-${w.id}" style="color:var(--ink)">${B(w.t,w.zh)}</a> · ${meta(w)}`;
+      document.getElementById('one-n').textContent=(oneI+1)+' / '+ONE.length;
+      const nx=new Image();nx.src=ONE[(oneI+1)%ONE.length].img;};
+    if(!fade){put();return}
+    oneImg.classList.add('out');setTimeout(()=>{put();const done=()=>oneImg.classList.remove('out');if(oneImg.complete)requestAnimationFrame(done);else oneImg.addEventListener('load',done,{once:true})},450)};
+  const oneTick=()=>{clearTimeout(oneT);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;oneT=setTimeout(()=>{if(!oneHold&&!document.hidden&&document.querySelector('[data-page=home].on'))oneShow(oneI+1,true);oneTick()},7000)};
+  document.getElementById('one-prev').onclick=()=>{oneShow(oneI-1,true);oneTick()};
+  document.getElementById('one-next').onclick=()=>{oneShow(oneI+1,true);oneTick()};
+  const oneBox=document.querySelector('.cargo .one');oneBox.addEventListener('mouseenter',()=>oneHold=true);oneBox.addEventListener('mouseleave',()=>oneHold=false);
+  // the painting leans toward the hand, a few degrees, as if it hung there
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const pic=document.querySelector('.one-pic'),S=oneImg.style;
+    pic.addEventListener('mousemove',ev=>{const r=oneImg.getBoundingClientRect();if(!r.width)return;
+      const x=Math.max(-.5,Math.min(.5,(ev.clientX-r.left)/r.width-.5)),y=Math.max(-.5,Math.min(.5,(ev.clientY-r.top)/r.height-.5));
+      oneImg.classList.add('tilting');
+      S.setProperty('--ry',(x*8).toFixed(2)+'deg');S.setProperty('--rx',(-y*8).toFixed(2)+'deg');
+      S.setProperty('--tx',(x*10).toFixed(1)+'px');S.setProperty('--ty',(y*10).toFixed(1)+'px');
+      S.setProperty('--sx',(-x*20).toFixed(1)+'px');S.setProperty('--sy',(12-y*14).toFixed(1)+'px');S.setProperty('--sa','.2')});
+    pic.addEventListener('mouseleave',()=>{oneImg.classList.remove('tilting');['--rx','--ry','--tx','--ty','--sx','--sy','--sa'].forEach(p=>S.removeProperty(p))});
+  }
+  oneShow(0,false);oneTick();
+  const ck=document.getElementById('clock');
+  const tick=()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'America/Vancouver',hour12:false})+(document.documentElement.lang==='zh-Hans'?' 温哥华':' Vancouver')};tick();setInterval(tick,1000);
+}
+// parts that scroll on their own: fade at the foot while there is more below
+const FADES=[];
+document.querySelectorAll('.cargo > .pin, .part.side').forEach(el=>{
+  const update=()=>{const more=el.scrollHeight>el.clientHeight+2&&el.scrollTop+el.clientHeight<el.scrollHeight-2;el.classList.toggle('fade-foot',more)};
+  el.addEventListener('scroll',update,{passive:true}); new ResizeObserver(update).observe(el); new MutationObserver(update).observe(el,{childList:true,subtree:true}); FADES.push(update); update();
+});
+addEventListener('hashchange',()=>requestAnimationFrame(()=>FADES.forEach(f=>f())));
+addEventListener('resize',()=>FADES.forEach(f=>f()));
+// the reader's tongue, if they chose one before
+try{if(localStorage.getItem('xw-lang')==='zh')tongue('zh')}catch(e){}
+// Eikona's cards: no lighting while the page scrolls; a held finger lights a card on a phone
+{let stirT=0;addEventListener('scroll',()=>{root.classList.add('page-stirring');clearTimeout(stirT);stirT=setTimeout(()=>root.classList.remove('page-stirring'),180)},{passive:true});}
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const c=e.target.closest('.card-quiet');if(!c)return;c.classList.add('card-lit');const off=()=>{c.classList.remove('card-lit');removeEventListener('pointerup',off);removeEventListener('pointercancel',off)};addEventListener('pointerup',off);addEventListener('pointercancel',off)});
+addEventListener('hashchange',route); route();
+requestAnimationFrame(()=>FADES.forEach(f=>f())); setTimeout(()=>FADES.forEach(f=>f()),600);
+document.getElementById('form').addEventListener('submit',ev=>{ev.preventDefault();
+  const v=id=>document.getElementById(id).value.trim(),sel=document.getElementById('f-about');
+  const about=sel.options[sel.selectedIndex].textContent.trim(),name=v('f-name');
+  const subject=about+' · '+name, body=v('f-msg')+'\n\n'+name+'\n'+v('f-email');
+  const a=document.createElement('a');a.href='mailto:v.wen.art@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  document.body.appendChild(a);a.click();a.remove();
+  document.getElementById('sent').hidden=false});
+</script>
+</body>
+</html>
