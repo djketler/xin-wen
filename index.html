@@ -210,6 +210,13 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .one-pic.scrubbing::before{opacity:var(--ground-a)!important;transition:none}
 .one-pic.scrubbing::after{opacity:1!important}
 @media (prefers-reduced-motion:reduce){.one-pic::before{animation:none}}
+/* the sliding track on a phone or tablet: three places in the painting's frame, side by side */
+.one-track{position:absolute;inset:calc(40px * var(--zoom));display:block}
+.one-slot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform}
+.one-plate .one-slot img{position:static;inset:auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;transition:none}
+.one-pic.slides #one-img{opacity:0}
+.one-pic.slides{touch-action:pan-y pinch-zoom}
+@media (max-width:860px){.one-track{inset:20px}}
 .one-plate img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:opacity .45s ease}
 .one-plate img.out{opacity:0}
 /* under the hand the painting leans a little, as a canvas on a wall would: a few degrees toward the mouse, lifted off its ground by a faint shadow; it settles back when the hand goes. Pointers only; still for reduced motion */
@@ -979,7 +986,9 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
         if(!px.length)return;px.sort((a,b)=>a[3]-b[3]);const k=Math.max(1,Math.round(px.length/4)),avg=a=>[0,1,2].map(j=>a.reduce((t,p)=>t+p[j],0)/a.length);
         v['--hl'+(q+1)]=hsl(...avg(px.slice(-k)),'hi');v['--ll'+(q+1)]=hsl(...avg(px.slice(0,k)),'lo')});
       GROUND[src]=v;set(v)}catch(e){}};im.src=src};
-  const oneShow=(i,fade)=>{oneI=(i+ONE.length)%ONE.length;const w=ONE[oneI];
+  const SLIDE=matchMedia('(pointer:coarse)').matches;let slideTo=null;
+  const oneShow=(i,fade)=>{if(fade&&SLIDE&&slideTo){const N=ONE.length,d=((i-oneI)%N+N)%N;return slideTo(d===N-1?-1:1)}
+    oneI=(i+ONE.length)%ONE.length;const w=ONE[oneI];
     const put=()=>{oneImg.src=w.img;ground(w.img);oneImg.alt=plain(w);document.getElementById('one-link').href='#work-'+w.id;
       document.getElementById('one-cap').innerHTML=`<a href="#work-${w.id}" style="color:var(--ink)">${B(w.t,w.zh)}</a> · ${w.y||B('<span class="tocome">year</span>','<span class="tocome">年份待补充</span>')}`;
       document.getElementById('one-n').textContent=(oneI+1)+' / '+ONE.length;
@@ -989,7 +998,36 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   const oneTick=()=>{clearTimeout(oneT);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;oneT=setTimeout(()=>{if(!oneHold&&!document.hidden&&document.querySelector('[data-page=home].on'))oneShow(oneI+1,true);oneTick()},7000)};
   document.getElementById('one-prev').onclick=()=>{oneShow(oneI-1,true);oneTick()};
   document.getElementById('one-next').onclick=()=>{oneShow(oneI+1,true);oneTick()};
-  // on a touch screen (phone or tablet): a quick sideways swipe on the painting turns it, left for the next, right for the one before.
+  // ON A PHONE OR TABLET THE PAINTINGS SLIDE (his ask, 2026-12-04: "when I move to the left the painting moves with me and introduces another, which changes the current slide effect").
+  // Three places side by side (the one before, this one, the next), 40px apart. A thumb that moves sideways takes them along with it, as far as it likes, one painting after another;
+  // let go and they settle on the nearest painting, or on the next one if the thumb was quick. The arrows and the slideshow's own turning slide too. An up-and-down movement is left to scrolling.
+  if(SLIDE){const pic=document.querySelector('.one-pic'),link=document.getElementById('one-link'),GAP=40,N=ONE.length;
+    const track=document.createElement('span');track.className='one-track';track.setAttribute('aria-hidden','true');
+    const slots=[0,1,2].map(()=>{const sl=document.createElement('span');sl.className='one-slot';const im=document.createElement('img');im.alt='';im.draggable=false;sl.appendChild(im);track.appendChild(sl);return im});
+    pic.appendChild(track);pic.classList.add('slides');
+    const still=matchMedia('(prefers-reduced-motion: reduce)').matches,W=()=>track.clientWidth+GAP;
+    const fill=()=>{[-1,0,1].forEach((k,j)=>{const src=ONE[(oneI+k+N)%N].img;if(slots[j].getAttribute('src')!==src)slots[j].src=src});[2,-2].forEach(k=>{const im=new Image();im.src=ONE[(oneI+k+N)%N].img})};
+    const lay=(dx,ms)=>slots.forEach((im,j)=>{const sl=im.parentElement;sl.style.transition=ms&&!still?`transform ${ms}ms cubic-bezier(.2,.7,.2,1)`:'none';sl.style.transform=`translate3d(${(j-1)*W()+dx}px,0,0)`});
+    let busy=false;
+    const settle=(dir,ms)=>{busy=true;lay(-dir*W(),ms);setTimeout(()=>{if(dir)oneShow(oneI+dir,false);fill();lay(0,0);busy=false},still?0:ms)};
+    slideTo=d=>{if(busy)return;settle(d,520)};
+    fill();lay(0,0);addEventListener('resize',()=>lay(0,0));
+    let x0=null,y0=0,mode=null,dx=0,swiped=false,trail=[];
+    pic.addEventListener('touchstart',ev=>{if(busy||ev.touches.length>1){x0=null;return}const t=ev.touches[0];x0=t.clientX;y0=t.clientY;mode=null;dx=0;swiped=false;trail=[[t.clientX,performance.now()]];oneHold=true;clearTimeout(oneT)},{passive:true});
+    pic.addEventListener('touchmove',ev=>{if(x0===null)return;const t=ev.touches[0],X=t.clientX-x0,Y=t.clientY-y0;
+      if(!mode){if(Math.abs(X)>8&&Math.abs(X)>Math.abs(Y)){mode='drag';link.classList.remove('card-lit');pic.classList.add('scrubbing')}else if(Math.abs(Y)>8){mode='scroll';x0=null;oneHold=false;oneTick();return}else return}
+      if(ev.cancelable)ev.preventDefault();
+      dx=X;const w=W();while(dx<=-w){oneShow(oneI+1,false);fill();x0-=w;dx+=w}while(dx>=w){oneShow(oneI-1,false);fill();x0+=w;dx-=w}
+      lay(dx,0);trail.push([t.clientX,performance.now()]);if(trail.length>6)trail.shift()},{passive:false});
+    const up=()=>{if(x0===null)return;x0=null;pic.classList.remove('scrubbing');
+      if(mode==='drag'){swiped=true;const [a,b]=[trail[0],trail[trail.length-1]],v=(b[0]-a[0])/Math.max(1,b[1]-a[1]),w=W();
+        const dir=(dx<-w*.25||v<-.35)?1:(dx>w*.25||v>.35)?-1:0;settle(dir,360)}
+      oneHold=false;oneTick()};
+    pic.addEventListener('touchend',up,{passive:true});pic.addEventListener('touchcancel',()=>{if(x0!==null&&mode==='drag'){x0=null;pic.classList.remove('scrubbing');settle(0,300)}x0=null;oneHold=false;oneTick()},{passive:true});
+    pic.addEventListener('contextmenu',ev=>{if(x0!==null)ev.preventDefault()});
+    link.addEventListener('click',ev=>{if(swiped||busy){ev.preventDefault();swiped=false}});
+  }else{
+  // any other touch screen: a quick sideways swipe on the painting turns it, left for the next, right for the one before.
   // Hold a thumb on it a moment and it lets the page go: sliding the thumb left or right then runs through the paintings, one for every 36px, and lifting it leaves you there (his ask, 2026-12-04). An up-and-down movement before the hold is left to scrolling.
   {const pic=document.querySelector('.one-pic'),link=document.getElementById('one-link'),STEP=36,HOLD=280;
     let x0=null,y0=0,swiped=false,holdT=0,scrub=false,i0=0,last=0;
@@ -1006,6 +1044,7 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
     pic.addEventListener('touchend',up,{passive:true});pic.addEventListener('touchcancel',ev=>{x0=null;endScrub()},{passive:true});
     pic.addEventListener('contextmenu',ev=>{if(scrub||x0!==null)ev.preventDefault()});
     link.addEventListener('click',ev=>{if(swiped){ev.preventDefault();swiped=false}});}
+  }
   // on the front page the keyboard's ← → flip through the paintings, as the buttons do (his ask, 2026-12-04); not while typing, with a modifier held, or a key held down
   addEventListener('keydown',ev=>{if(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')return;
     if(!document.querySelector('[data-page=home].on')||!document.getElementById('lightbox').hidden||ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.target.closest('input,textarea,select,[contenteditable]'))return;
