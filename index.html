@@ -1112,7 +1112,8 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
     const up=()=>{lift();if(x0===null)return;x0=null;
       if(mode==='drag'){swiped=true;const now=performance.now(),a=trail[0],b=trail[trail.length-1],v=(now-b[1]>80?0:(b[0]-a[0])/Math.max(8,b[1]-a[1]))/sc,w=W();
         track.classList.remove('peek');sc=1;
-        const dir=cur<-w/2?1:cur>w/2?-1:0;if(dir){turn(dir);lay(cur+dir*w)}glide(0,v,0)}
+        // where it settles: wherever it was let go, carried on by the thumb's last speed, so a slow release stays and a quick flick goes on to the next (his ask, 2026-12-04)
+        const proj=cur+v*220,dir=proj<-w/2?1:proj>w/2?-1:0;if(dir){turn(dir);lay(cur+dir*w)}glide(0,v,0)}
       else if(Math.abs(cur)>.5)rest();
       oneHold=false;oneTick()};
     pic.addEventListener('touchend',up,{passive:true});pic.addEventListener('touchcancel',()=>{lift();track.classList.remove('peek');sc=1;if(x0!==null){x0=null;rest()}oneHold=false;oneTick()},{passive:true});
