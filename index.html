@@ -205,10 +205,8 @@ section.band{padding-block:calc(56px * var(--zoom))}
   box-shadow:inset 0 1px 0 var(--glass-edge),inset 0 0 0 1px var(--glass-rim);transition:opacity .5s}
 @media (hover:hover) and (pointer:fine){.card-quiet:hover .one-pic::before,.card-quiet:hover .one-pic::after{opacity:0}}
 .card-lit .one-pic::before,.card-lit .one-pic::after{opacity:0}
-/* under a held thumb: no image callout or text selection; while it runs through the paintings the ground stays, changing with each */
+/* under a held thumb: no image callout or text selection; the ground gives way for as long as the thumb is down (his ask, 2026-12-04) */
 .one-pic,.one-pic img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.one-pic.scrubbing::before{opacity:var(--ground-a)!important;transition:none}
-.one-pic.scrubbing::after{opacity:1!important}
 @media (prefers-reduced-motion:reduce){.one-pic::before{animation:none}}
 /* the sliding track on a phone or tablet: three places in the painting's frame, side by side */
 .one-track{position:absolute;inset:calc(40px * var(--zoom));display:block}
@@ -987,11 +985,12 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
       s=Math.min(1,s*(lift==='hi'?2:1.6));const L=lift==='hi'?Math.max(l,.78):Math.min(Math.max(l,.13),.22);return `hsl(${h.toFixed(0)} ${(s*100).toFixed(0)}% ${(L*100).toFixed(0)}% / ${lift==='hi'?.62:.8})`};
   const ground=src=>{const pic=oneImg.parentElement,set=v=>{if(oneImg.getAttribute('src')!==src)return;for(const k in v)pic.style.setProperty(k,v[k])};
     if(GROUND[src])return set(GROUND[src]);
-    const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const N=40,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data;const v={};
+    const later=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:400}):f=>setTimeout(f,120);
+    const im=new Image();im.crossOrigin='anonymous';im.onload=()=>later(()=>{if(oneImg.getAttribute('src')!==src)return;try{const N=40,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data;const v={};
       [[0,0],[1,0],[1,1],[0,1]].forEach(([qx,qy],q)=>{const px=[];for(let y=qy*N/2;y<(qy+1)*N/2;y++)for(let X=qx*N/2;X<(qx+1)*N/2;X++){const i=(y*N+X)*4;if(d[i+3]<128)continue;px.push([d[i],d[i+1],d[i+2],.2126*d[i]+.7152*d[i+1]+.0722*d[i+2]])}
         if(!px.length)return;px.sort((a,b)=>a[3]-b[3]);const k=Math.max(1,Math.round(px.length/4)),avg=a=>[0,1,2].map(j=>a.reduce((t,p)=>t+p[j],0)/a.length);
         v['--hl'+(q+1)]=hsl(...avg(px.slice(-k)),'hi');v['--ll'+(q+1)]=hsl(...avg(px.slice(0,k)),'lo')});
-      GROUND[src]=v;set(v)}catch(e){}};im.src=src};
+      GROUND[src]=v;set(v)}catch(e){}});im.src=src};
   const SLIDE=matchMedia('(pointer:coarse)').matches;let slideTo=null;
   const oneShow=(i,fade)=>{if(fade&&SLIDE&&slideTo){const N=ONE.length,d=((i-oneI)%N+N)%N;return slideTo(d===N-1?-1:1)}
     oneI=(i+ONE.length)%ONE.length;const w=ONE[oneI];
@@ -1009,27 +1008,44 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   // let go and they settle on the nearest painting, or on the next one if the thumb was quick. The arrows and the slideshow's own turning slide too. An up-and-down movement is left to scrolling.
   if(SLIDE){const pic=document.querySelector('.one-pic'),link=document.getElementById('one-link'),GAP=40,N=ONE.length;
     const track=document.createElement('span');track.className='one-track';track.setAttribute('aria-hidden','true');
-    const slots=[0,1,2].map(()=>{const sl=document.createElement('span');sl.className='one-slot';const im=document.createElement('img');im.alt='';im.draggable=false;sl.appendChild(im);track.appendChild(sl);return im});
+    // three places, the one before, this one and the next; when the paintings move on, the places change roles, so a painting already on screen is never loaded again
+    let R=[0,1,2].map(()=>{const sl=document.createElement('span');sl.className='one-slot';const im=document.createElement('img');im.alt='';im.draggable=false;im.decoding='async';sl.appendChild(im);track.appendChild(sl);return sl});
     pic.appendChild(track);pic.classList.add('slides');
     const still=matchMedia('(prefers-reduced-motion: reduce)').matches,W=()=>track.clientWidth+GAP;
-    const fill=()=>{[-1,0,1].forEach((k,j)=>{const src=ONE[(oneI+k+N)%N].img;if(slots[j].getAttribute('src')!==src)slots[j].src=src});[2,-2].forEach(k=>{const im=new Image();im.src=ONE[(oneI+k+N)%N].img})};
-    const lay=(dx,ms)=>slots.forEach((im,j)=>{const sl=im.parentElement;sl.style.transition=ms&&!still?`transform ${ms}ms cubic-bezier(.2,.7,.2,1)`:'none';sl.style.transform=`translate3d(${(j-1)*W()+dx}px,0,0)`});
-    let busy=false;
-    const settle=(dir,ms)=>{busy=true;lay(-dir*W(),ms);setTimeout(()=>{if(dir)oneShow(oneI+dir,false);fill();lay(0,0);busy=false},still?0:ms)};
-    slideTo=d=>{if(busy)return;settle(d,520)};
-    fill();lay(0,0);addEventListener('resize',()=>lay(0,0));
-    let x0=null,y0=0,mode=null,dx=0,swiped=false,trail=[];
-    pic.addEventListener('touchstart',ev=>{if(busy||ev.touches.length>1){x0=null;return}const t=ev.touches[0];x0=t.clientX;y0=t.clientY;mode=null;dx=0;swiped=false;trail=[[t.clientX,performance.now()]];oneHold=true;clearTimeout(oneT)},{passive:true});
+    const fill=()=>{[-1,0,1].forEach((k,j)=>{const im=R[j].firstChild,src=ONE[(oneI+k+N)%N].img;if(im.getAttribute('src')!==src)im.src=src});[2,-2,3].forEach(k=>{const im=new Image();im.src=ONE[(oneI+k+N)%N].img})};
+    const turn=dir=>{oneShow(oneI+dir,false);R=dir>0?[R[1],R[2],R[0]]:[R[2],R[0],R[1]];fill()};
+    // places are set in the frame's own width (100%), so they are right before anything has been measured, and on any screen
+    let cur=0;const lay=dx=>{cur=dx;R.forEach((sl,j)=>{sl.style.transform=`translate3d(calc(${j-1} * (100% + ${GAP}px) + ${dx.toFixed(2)}px),0,0)`})};
+    // the glide after a thumb or an arrow: a curve that leaves at the thumb's own speed and comes to rest with none, so nothing jumps when the thumb lets go
+    let raf=0,busy=false;
+    const rest=()=>{const w=W(),dir=cur<-w/2?1:cur>w/2?-1:0;glide(-dir*w,0,dir)};
+    const glide=(to,v0,dir)=>{cancelAnimationFrame(raf);const from=cur,d=to-from;
+      if(still||Math.abs(d)<.5){lay(to);if(dir)turn(dir);lay(0);busy=false;return}
+      const toward=v0*d>0,Dv=toward&&Math.abs(v0)>.05?3*Math.abs(d)/Math.abs(v0):Infinity,D=Math.max(200,Math.min(600,Dv,260+.9*Math.abs(d)));
+      const m0=Math.max(-1,Math.min(3,v0*D/d)),t0=performance.now();busy=true;
+      const step=now=>{const u=Math.min(1,(now-t0)/D),h=(u*u*u-2*u*u+u)*m0+(-2*u*u*u+3*u*u);lay(from+d*h);
+        if(u<1){raf=requestAnimationFrame(step);return}if(dir)turn(dir);lay(0);busy=false};
+      raf=requestAnimationFrame(step)};
+    slideTo=d=>{if(busy||x0!==null)return;glide(-d*W(),0,d)};
+    fill();lay(0);
+    let x0=null,y0=0,mode=null,swiped=false,trail=[];
+    const lift=()=>{link.classList.remove('card-lit')};
+    pic.addEventListener('touchstart',ev=>{if(ev.touches.length>1){x0=null;return}const t=ev.touches[0];
+      // a thumb on the painting: the background gives way, and stays away for as long as the thumb is down (his ask, 2026-12-04); a glide still running is caught where it is
+      link.classList.add('card-lit');
+      if(busy){cancelAnimationFrame(raf);busy=false}
+      x0=t.clientX-cur;y0=t.clientY;mode=null;swiped=false;trail=[[t.clientX,performance.now()]];oneHold=true;clearTimeout(oneT)},{passive:true});
     pic.addEventListener('touchmove',ev=>{if(x0===null)return;const t=ev.touches[0],X=t.clientX-x0,Y=t.clientY-y0;
-      if(!mode){if(Math.abs(X)>8&&Math.abs(X)>Math.abs(Y)){mode='drag';link.classList.remove('card-lit');pic.classList.add('scrubbing')}else if(Math.abs(Y)>8){mode='scroll';x0=null;oneHold=false;oneTick();return}else return}
+      if(!mode){const mx=X-cur;if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(Y)){mode='drag';x0+=Math.sign(mx)*8}else if(Math.abs(Y)>8){mode='scroll';x0=null;lift();oneHold=false;if(Math.abs(cur)>.5)rest();oneTick();return}else return}
       if(ev.cancelable)ev.preventDefault();
-      dx=X;const w=W();while(dx<=-w){oneShow(oneI+1,false);fill();x0-=w;dx+=w}while(dx>=w){oneShow(oneI-1,false);fill();x0+=w;dx-=w}
-      lay(dx,0);trail.push([t.clientX,performance.now()]);if(trail.length>6)trail.shift()},{passive:false});
-    const up=()=>{if(x0===null)return;x0=null;pic.classList.remove('scrubbing');
-      if(mode==='drag'){swiped=true;const [a,b]=[trail[0],trail[trail.length-1]],v=(b[0]-a[0])/Math.max(1,b[1]-a[1]),w=W();
-        const dir=(dx<-w*.25||v<-.35)?1:(dx>w*.25||v>.35)?-1:0;settle(dir,360)}
+      let dx=t.clientX-x0;const w=W();while(dx<=-w){turn(1);x0-=w;dx+=w}while(dx>=w){turn(-1);x0+=w;dx-=w}
+      lay(dx);const now=performance.now();trail.push([t.clientX,now]);while(trail.length>2&&now-trail[0][1]>100)trail.shift()},{passive:false});
+    const up=()=>{lift();if(x0===null)return;x0=null;
+      if(mode==='drag'){swiped=true;const now=performance.now(),a=trail[0],b=trail[trail.length-1],v=now-b[1]>80?0:(b[0]-a[0])/Math.max(8,b[1]-a[1]),w=W();
+        const dir=(cur<-w*.25&&v<.35)||v<-.35?1:(cur>w*.25&&v>-.35)||v>.35?-1:0;glide(-dir*w,v,dir)}
+      else if(Math.abs(cur)>.5)rest();
       oneHold=false;oneTick()};
-    pic.addEventListener('touchend',up,{passive:true});pic.addEventListener('touchcancel',()=>{if(x0!==null&&mode==='drag'){x0=null;pic.classList.remove('scrubbing');settle(0,300)}x0=null;oneHold=false;oneTick()},{passive:true});
+    pic.addEventListener('touchend',up,{passive:true});pic.addEventListener('touchcancel',()=>{lift();if(x0!==null){x0=null;rest()}oneHold=false;oneTick()},{passive:true});
     pic.addEventListener('contextmenu',ev=>{if(x0!==null)ev.preventDefault()});
     link.addEventListener('click',ev=>{if(swiped||busy){ev.preventDefault();swiped=false}});
   }else{
@@ -1039,7 +1055,7 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
     let x0=null,y0=0,swiped=false,holdT=0,scrub=false,i0=0,last=0;
     const endScrub=()=>{clearTimeout(holdT);if(scrub){scrub=false;pic.classList.remove('scrubbing');oneHold=false;oneTick()}};
     pic.addEventListener('touchstart',ev=>{if(ev.touches.length>1){endScrub();x0=null;return}const t=ev.touches[0];x0=t.clientX;y0=t.clientY;swiped=false;
-      clearTimeout(holdT);holdT=setTimeout(()=>{if(x0===null)return;scrub=true;i0=oneI;last=0;oneHold=true;clearTimeout(oneT);pic.classList.add('scrubbing');link.classList.remove('card-lit')},HOLD)},{passive:true});
+      clearTimeout(holdT);holdT=setTimeout(()=>{if(x0===null)return;scrub=true;i0=oneI;last=0;oneHold=true;clearTimeout(oneT);pic.classList.add('scrubbing')},HOLD)},{passive:true});
     pic.addEventListener('touchmove',ev=>{if(x0===null)return;const t=ev.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
       if(!scrub){if(Math.hypot(dx,dy)>10)clearTimeout(holdT);return}
       if(ev.cancelable)ev.preventDefault();
