@@ -393,6 +393,9 @@ header > div{display:flex!important;justify-content:space-between;align-items:ce
 .cv-row span:first-child{color:var(--label);font-variant-numeric:tabular-nums}
 .cv-row span.tocome{color:var(--red)}
 .portrait{background:var(--panel);aspect-ratio:4/5;display:flex;align-items:center;justify-content:center}
+/* her portrait (his pick, 2026-12-04), shown whole in its own proportions */
+.portrait.has-img,.parts .portrait.has-img{aspect-ratio:auto;background:none;display:block}
+.portrait.has-img img{display:block;width:100%;height:auto}
 
 /* contact */
 form{display:grid;gap:18px;max-width:34em}
@@ -607,7 +610,7 @@ header.away{transform:translateY(-101%)}
       <div class="parts three">
         <aside class="part side">
           <h1 class="lab" data-en="About" data-zh="关于">About</h1>
-          <div class="portrait"><span class="caps tocome" data-zh="肖像待补充">Portrait to come</span></div>
+          <div class="portrait has-img"><img src="images/portrait.jpg" alt="Xin Wen" width="721" height="1090"></div>
         </aside>
         <div class="part main">
           <div class="lab" data-zh="艺术家简介">Biography</div>
