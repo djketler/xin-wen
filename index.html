@@ -143,7 +143,12 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .stage figcaption{margin-top:calc(22px * var(--zoom));display:flex;gap:calc(18px * var(--zoom));align-items:baseline;font-size:var(--caps);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);max-width:56vw}
 .stage figcaption .n{font-family:"Courier New",ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--label)}
 .stage figure:not(.on) figcaption{color:var(--label)}
-.work-words{max-width:840px;margin:calc(56px * var(--zoom)) auto 0;padding-left:max(16px,var(--gut));padding-right:max(16px,var(--gut));box-sizing:content-box}
+.work-words{max-width:none;margin:calc(56px * var(--zoom)) 0 0;padding-left:max(16px,var(--gut));padding-right:max(16px,var(--gut));box-sizing:border-box}
+/* the work's words on the same three columns as the cards below (his ask, 2026-12-04: "more spread out … Paintings should align with … More paintings"): the way back, the work itself, its facts */
+.work-words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:calc(32px * var(--zoom));align-items:start}
+.work-words .ww-title{margin-top:calc(14px * var(--zoom))}
+.work-words .facts{margin-top:0}
+@media (max-width:860px){.work-words{grid-template-columns:1fr;row-gap:calc(28px * var(--zoom))}}
 .ww-title{font-family:var(--text);font-weight:400;font-size:calc(19px * var(--zoom));letter-spacing:.06em;text-transform:uppercase;margin:calc(22px * var(--zoom)) 0 0;line-height:1.4}
 .ww-zh{margin-top:8px}
 .ww-flags{margin-top:12px;display:grid;gap:4px}
@@ -811,8 +816,8 @@ function wordsFor(w){
   const metaLine=B([w.m||'<span class="tocome">medium to come</span>',w.y||'<span class="tocome">year to come</span>'].join(' · '),[MZ[w.m]||w.mz||w.m||'<span class="tocome">媒介待补充</span>',w.y||'<span class="tocome">年份待补充</span>'].join(' · '));
   const series=w.k==='beyond'?SECTIONS.find(x=>x.k==='beyond'):null;
   const text=series?`<p>${B(series.note,series.notez)}</p>`:(w.note?`<p>${B(w.note,w.notez)}</p>`:'');
-  return `${back}
-    <div class="caps" style="margin-top:calc(28px * var(--zoom))">${metaLine}</div>
+  return `<div class="ww-back">${back}</div>
+    <div class="ww-main"><div class="caps">${metaLine}</div>
     <h1 class="ww-title">${B(w.t,w.zh)}</h1>
     ${w.zh?`<div class="caps ww-zh">${B(w.zh,w.t)}</div>`:''}
     <div class="ww-flags">
@@ -820,12 +825,12 @@ function wordsFor(w){
       ${w.also?`<div class="caps tocome">${B('Also titled '+w.also+' in her files · to confirm','她的资料中亦题为《'+w.also+'》· 待确认')}</div>`:''}
       ${w.conf?`<div class="caps tocome">${B('Title to confirm with V','标题待与温欣确认')}</div>`:''}
     </div>
-    <dl class="facts caps">
+    ${text?`<div class="ww-text">${text}</div>`:''}</div>
+    <div class="ww-side"><dl class="facts caps">
       <div><dt>${B('Size','尺寸')}</dt><dd>${w.s?B(w.s,w.sz||sizeZ(w.s)):TC}</dd></div>
       <div><dt>${B('Status','状态')}</dt><dd>${TC}</dd></div>
     </dl>
-    <a class="link" href="#contact">${B('Ask about this '+(isCal?'work':'painting')+' →',isCal?'咨询这件作品 →':'咨询这幅作品 →')}</a>
-    ${text?`<div class="ww-text">${text}</div>`:''}`;
+    <a class="link" href="#contact">${B('Ask about this '+(isCal?'work':'painting')+' →',isCal?'咨询这件作品 →':'咨询这幅作品 →')}</a></div>`;
 }
 function moreFor(w){
   const others=ALL.filter(o=>o.cal===w.cal&&o.k!==w.k);
