@@ -214,6 +214,10 @@ section.band{padding-block:calc(56px * var(--zoom))}
 .one-plate .one-slot img{position:static;inset:auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;transition:none}
 .one-pic.slides #one-img{opacity:0}
 .one-pic.slides{touch-action:pan-y pinch-zoom}
+/* while a thumb drags, the frame steps back so the paintings either side are seen whole beside this one; let go and it comes forward again */
+.one-track{transition:transform .34s cubic-bezier(.2,.7,.2,1);transform-origin:50% 50%}
+.one-track.peek{transform:scale(.55)}
+@media (prefers-reduced-motion:reduce){.one-track{transition:none}}
 @media (max-width:860px){.one-track{inset:20px}}
 .one-plate img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:opacity .45s ease}
 .one-plate img.out{opacity:0}
@@ -333,6 +337,12 @@ header > div{display:flex!important;justify-content:space-between;align-items:ce
 /* Eikona's card: the picture in a pale mat of one shape; under the hand the mat gives way (pictures always at full strength).
    On a phone a held finger does the same; nothing changes while the page is scrolling. */
 .card-quiet .plate,.card-quiet .one-pic,.card-quiet > img{transition:background-color .5s}
+/* the ground's colours are registered, so they morph from one painting's into the next instead of jumping (his ask, 2026-12-04: "change gradually … it should morph") */
+@property --g1{syntax:'<color>';inherits:true;initial-value:transparent}
+@property --g2{syntax:'<color>';inherits:true;initial-value:transparent}
+@property --g3{syntax:'<color>';inherits:true;initial-value:transparent}
+@property --g4{syntax:'<color>';inherits:true;initial-value:transparent}
+.one-plate.card-quiet .one-pic{transition:background-color .5s,--g1 1.4s ease,--g2 1.4s ease,--g3 1.4s ease,--g4 1.4s ease}
 @media (hover:hover) and (pointer:fine){
   .card-quiet:hover .plate,.work.card-quiet:hover .plate,.card-quiet:hover .one-pic{background-color:transparent}
   .page-stirring .work.card-quiet:hover .plate,.page-stirring .card-quiet:hover .one-pic{background-color:var(--mat);transition:none}
@@ -1008,14 +1018,14 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
   // let go and they settle on the nearest painting, or on the next one if the thumb was quick. The arrows and the slideshow's own turning slide too. An up-and-down movement is left to scrolling.
   if(SLIDE){const pic=document.querySelector('.one-pic'),link=document.getElementById('one-link'),GAP=40,N=ONE.length;
     const track=document.createElement('span');track.className='one-track';track.setAttribute('aria-hidden','true');
-    // three places, the one before, this one and the next; when the paintings move on, the places change roles, so a painting already on screen is never loaded again
-    let R=[0,1,2].map(()=>{const sl=document.createElement('span');sl.className='one-slot';const im=document.createElement('img');im.alt='';im.draggable=false;im.decoding='async';sl.appendChild(im);track.appendChild(sl);return sl});
+    // five places, two before, this one and two after (the stepped-back frame shows the neighbours whole); when the paintings move on, the places change roles, so a painting already on screen is never loaded again
+    let R=[0,1,2,3,4].map(()=>{const sl=document.createElement('span');sl.className='one-slot';const im=document.createElement('img');im.alt='';im.draggable=false;im.decoding='async';sl.appendChild(im);track.appendChild(sl);return sl});
     pic.appendChild(track);pic.classList.add('slides');
     const still=matchMedia('(prefers-reduced-motion: reduce)').matches,W=()=>track.clientWidth+GAP;
-    const fill=()=>{[-1,0,1].forEach((k,j)=>{const im=R[j].firstChild,src=ONE[(oneI+k+N)%N].img;if(im.getAttribute('src')!==src)im.src=src});[2,-2,3].forEach(k=>{const im=new Image();im.src=ONE[(oneI+k+N)%N].img})};
-    const turn=dir=>{oneShow(oneI+dir,false);R=dir>0?[R[1],R[2],R[0]]:[R[2],R[0],R[1]];fill()};
+    const fill=()=>{[-2,-1,0,1,2].forEach((k,j)=>{const im=R[j].firstChild,src=ONE[(oneI+k+N)%N].img;if(im.getAttribute('src')!==src)im.src=src});[3,-3].forEach(k=>{const im=new Image();im.src=ONE[(oneI+k+N)%N].img})};
+    const turn=dir=>{oneShow(oneI+dir,false);R=dir>0?[...R.slice(1),R[0]]:[R[4],...R.slice(0,4)];fill()};
     // places are set in the frame's own width (100%), so they are right before anything has been measured, and on any screen
-    let cur=0;const lay=dx=>{cur=dx;R.forEach((sl,j)=>{sl.style.transform=`translate3d(calc(${j-1} * (100% + ${GAP}px) + ${dx.toFixed(2)}px),0,0)`})};
+    let cur=0;const lay=dx=>{cur=dx;R.forEach((sl,j)=>{sl.style.transform=`translate3d(calc(${j-2} * (100% + ${GAP}px) + ${dx.toFixed(2)}px),0,0)`})};
     // the glide after a thumb or an arrow: a curve that leaves at the thumb's own speed and comes to rest with none, so nothing jumps when the thumb lets go
     let raf=0,busy=false;
     const rest=()=>{const w=W(),dir=cur<-w/2?1:cur>w/2?-1:0;glide(-dir*w,0,dir)};
@@ -1028,24 +1038,27 @@ document.getElementById('menu').onclick=()=>document.getElementById('hdr').class
       raf=requestAnimationFrame(step)};
     slideTo=d=>{if(busy||x0!==null)return;glide(-d*W(),0,d)};
     fill();lay(0);
-    let x0=null,y0=0,mode=null,swiped=false,trail=[];
+    const PEEK=.55;let x0=null,y0=0,mode=null,swiped=false,trail=[],sc=1,base=0,xs=0;
     const lift=()=>{link.classList.remove('card-lit')};
     pic.addEventListener('touchstart',ev=>{if(ev.touches.length>1){x0=null;return}const t=ev.touches[0];
       // a thumb on the painting: the background gives way, and stays away for as long as the thumb is down (his ask, 2026-12-04); a glide still running is caught where it is
       link.classList.add('card-lit');
       if(busy){cancelAnimationFrame(raf);busy=false}
-      x0=t.clientX-cur;y0=t.clientY;mode=null;swiped=false;trail=[[t.clientX,performance.now()]];oneHold=true;clearTimeout(oneT)},{passive:true});
+      x0=t.clientX;y0=t.clientY;mode=null;swiped=false;trail=[[t.clientX,performance.now()]];oneHold=true;clearTimeout(oneT)},{passive:true});
     pic.addEventListener('touchmove',ev=>{if(x0===null)return;const t=ev.touches[0],X=t.clientX-x0,Y=t.clientY-y0;
-      if(!mode){const mx=X-cur;if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(Y)){mode='drag';x0+=Math.sign(mx)*8}else if(Math.abs(Y)>8){mode='scroll';x0=null;lift();oneHold=false;if(Math.abs(cur)>.5)rest();oneTick();return}else return}
+      if(!mode){if(Math.abs(X)>8&&Math.abs(X)>Math.abs(Y)){mode='drag';xs=t.clientX;base=cur;sc=still?1:PEEK;track.classList.add('peek')}else if(Math.abs(Y)>8){mode='scroll';x0=null;lift();oneHold=false;if(Math.abs(cur)>.5)rest();oneTick();return}else return}
       if(ev.cancelable)ev.preventDefault();
-      let dx=t.clientX-x0;const w=W();while(dx<=-w){turn(1);x0-=w;dx+=w}while(dx>=w){turn(-1);x0+=w;dx-=w}
+      // the frame is stepped back, so the thumb's movement is scaled up to keep the painting under it
+      let dx=base+(t.clientX-xs)/sc;const w=W();while(dx<=-w){turn(1);base+=w;dx+=w}while(dx>=w){turn(-1);base-=w;dx-=w}
       lay(dx);const now=performance.now();trail.push([t.clientX,now]);while(trail.length>2&&now-trail[0][1]>100)trail.shift()},{passive:false});
+    // let go: the painting nearest the middle is the one it settles on, wherever the thumb left it (his ask), leaving at the thumb's own speed
     const up=()=>{lift();if(x0===null)return;x0=null;
-      if(mode==='drag'){swiped=true;const now=performance.now(),a=trail[0],b=trail[trail.length-1],v=now-b[1]>80?0:(b[0]-a[0])/Math.max(8,b[1]-a[1]),w=W();
-        const dir=(cur<-w*.25&&v<.35)||v<-.35?1:(cur>w*.25&&v>-.35)||v>.35?-1:0;glide(-dir*w,v,dir)}
+      if(mode==='drag'){swiped=true;const now=performance.now(),a=trail[0],b=trail[trail.length-1],v=(now-b[1]>80?0:(b[0]-a[0])/Math.max(8,b[1]-a[1]))/sc,w=W();
+        track.classList.remove('peek');sc=1;
+        const dir=cur<-w/2?1:cur>w/2?-1:0;if(dir){turn(dir);lay(cur+dir*w)}glide(0,v,0)}
       else if(Math.abs(cur)>.5)rest();
       oneHold=false;oneTick()};
-    pic.addEventListener('touchend',up,{passive:true});pic.addEventListener('touchcancel',()=>{lift();if(x0!==null){x0=null;rest()}oneHold=false;oneTick()},{passive:true});
+    pic.addEventListener('touchend',up,{passive:true});pic.addEventListener('touchcancel',()=>{lift();track.classList.remove('peek');sc=1;if(x0!==null){x0=null;rest()}oneHold=false;oneTick()},{passive:true});
     pic.addEventListener('contextmenu',ev=>{if(x0!==null)ev.preventDefault()});
     link.addEventListener('click',ev=>{if(swiped||busy){ev.preventDefault();swiped=false}});
   }else{
