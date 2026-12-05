@@ -26,7 +26,7 @@
   --display:"neue-haas-grotesk-display","Helvetica Neue",Helvetica,Arial,sans-serif;
   --text:"neue-haas-grotesk-text","Helvetica Neue",Helvetica,Arial,sans-serif;
   --zoom:clamp(.82, calc(100vw / 1600px), 1.15);
-  /* every type size × --type (his ask, 2026-12-05: "ever so slightly larger"); spacing and the logo keep their sizes */
+  /* every type size × --type (his ask, 2026-12-05: "ever so slightly larger"); the logo too (his word, 2026-12-05); spacing keeps its sizes */
   --type:1.05;
   --body:calc(17px * var(--zoom) * var(--type));
   --caps:calc(14px * var(--zoom) * var(--type));
@@ -69,7 +69,7 @@ img{max-width:100%;display:block}
 /* header */
 header{display:flex;align-items:center;justify-content:space-between;gap:24px;height:calc(104px * var(--zoom));border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--paper);z-index:20;transition:background .5s}
 /* the name: Neue Haas Display, Bold, all lowercase, set tight (his pick, "12 · xin wen") */
-.mark{font-family:var(--display);font-weight:700;font-size:calc(34px * var(--zoom));letter-spacing:-.035em;text-transform:lowercase;line-height:1;white-space:nowrap}
+.mark{font-family:var(--display);font-weight:700;font-size:calc(34px * var(--zoom) * var(--type));letter-spacing:-.035em;text-transform:lowercase;line-height:1;white-space:nowrap}
 /* The name goes soft under the hand, as Eikona's mark does (Logo.jsx, .logo-defocus), lighter by his ask: 2px of blur and .82 ink over 620ms, back into focus in 220ms; pointers only; not while the page is being scrolled under a still mouse */
 @media (hover:hover) and (pointer:fine){
   header .mark{display:inline-block;justify-self:start;transition:filter 220ms cubic-bezier(.5,0,.5,1),opacity 220ms cubic-bezier(.5,0,.5,1)}
