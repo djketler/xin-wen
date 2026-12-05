@@ -7,19 +7,23 @@
 <title>Xin Wen</title>
 <script>try{var t=localStorage.getItem("xw-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="https://use.typekit.net/wuj3asm.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="preload" href="fonts/GeistMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <!-- the Chinese wordmark 温欣 in Ma Shan Zheng, a brush regular script (only these two characters are loaded) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E6%B8%A9%E6%AC%A3&display=swap">
 <style>
 /* Layout: Eikona's language, simplified, with the Cargo site's type and three-part front page ("E", built 2026-12-03).
    Colours are Eikona's day and night tokens, with Cargo's warm white paper. */
+/* Geist Mono, Vercel's typeface (SIL Open Font License, fonts/Geist-OFL.txt), installed with npm (npm install geist) and served from the site's own fonts/ folder */
+@font-face{font-family:"Geist Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/GeistMono-Regular.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/GeistMono-Medium.woff2) format("woff2")}
+@font-face{font-family:"Geist Mono";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/GeistMono-Italic.woff2) format("woff2")}
 :root{
   --earth1:hsl(38 62% 68% / .34); --earth2:hsl(14 52% 66% / .24); --earth3:hsl(88 26% 62% / .26); --earth4:hsl(28 40% 52% / .16);
   /* the front painting's ground: the painting's own colours, blurred, under a pane of glass (his asks, 2026-12-04: "a glassy effect", then "correspond to the colours of the current painting … darker/more subtle", then more colour and glass without overpowering the painting: brighter than the paper by day, darker by night; by day no shadow: the colours lifted toward the site's warm white, "more on the white side") */
   --glass:hsl(60 100% 99.6%); --glass-veil:hsl(60 100% 99.4% / .2); --glass-sheen:hsl(0 0% 100% / .55); --ground-f:blur(60px) saturate(1.5) brightness(1.55) contrast(.7); --glass-sheen2:hsl(0 0% 100% / .06); --glass-edge:hsl(0 0% 100% / .95); --glass-rim:hsl(60 5% 8% / .06); --ground-a:.9;
   --stage:hsl(60 5% 8% / .035);
   --mat:hsl(60 5% 8% / .05);
-  --mono:"DM Mono","PingFang SC","Hiragino Sans GB","Noto Sans SC",ui-monospace,"Courier New",monospace;
+  --mono:"Geist Mono","PingFang SC","Hiragino Sans GB","Noto Sans SC",ui-monospace,"Courier New",monospace;
   --paper:hsl(60 100% 98.6%); --ink:hsl(60 5% 8%); --panel:hsl(46 18% 92%);
   --muted:hsl(52 4% 36%); --label:hsl(54 4% 43%); --border:hsl(50 6% 76%);
   --red:hsl(358 28% 44%); --hair:hsl(60 5% 8% / .15);
@@ -183,7 +187,7 @@ section.band{padding-block:calc(56px * var(--zoom))}
 [hidden]{display:none!important}
 
 /* ===== E, after the Cargo site ===== */
-/* The type: small labels in a typewriter face (DM Mono), in sentence case; titles and running text stay in Neue Haas */
+/* The type: small labels in a typewriter face (Geist Mono, Vercel's, his pick 2026-12-05; DM Mono before), in sentence case; titles and running text stay in Neue Haas */
 [data-look] .caps,[data-look] nav.main a,[data-look] .link,[data-look] .stage figcaption,[data-look] .foot-tools button,[data-look] .foot-links a{font-family:var(--mono);text-transform:none;letter-spacing:0;font-size:var(--small);line-height:1.45}
 [data-look] nav.main a{font-size:calc(15px * var(--zoom) * var(--type))}
 [data-look] .ww-title{font-family:var(--mono);text-transform:none;letter-spacing:0;font-size:var(--small);color:var(--ink)}
@@ -475,8 +479,8 @@ footer{border-top:1px solid var(--hair);display:grid;grid-template-columns:1fr a
 /* the language switch in the same hand: the chosen tongue in a hairline box, no slash */
 .tongue{display:flex;gap:2px;align-items:center}
 .tongue > span{display:none}
-/* the letters sit optically centred in the box: DM Mono's line box centres a little high (EN .64px, 中文 .79px, measured from the real baseline), so .08em at the top brings both down by ~.7px (his note, 2026-12-04) */
-.tongue button{display:flex;align-items:center;justify-content:center;height:24px;padding:.08em 7px 0;border:1px solid transparent;background:none;color:var(--label);cursor:pointer;line-height:1;transition:color .2s,border-color .2s}
+/* the letters sit optically centred in the box (his note, 2026-12-04): Geist Mono centres on its own (EN +.07px, 中文 +.01px, measured 2026-12-05), so no nudge; DM Mono had needed .08em at the top */
+.tongue button{display:flex;align-items:center;justify-content:center;height:24px;padding:0 7px;border:1px solid transparent;background:none;color:var(--label);cursor:pointer;line-height:1;transition:color .2s,border-color .2s}
 .tongue button:hover{color:var(--ink)}
 .tongue button.on{color:var(--ink);border-color:var(--hair)}
 .menu-tools{display:none}
