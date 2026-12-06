@@ -87,10 +87,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:24px;he
 /* the name's i: the dotless ı (U+0131) with a perfect circle for its dot (his asks, 2026-12-04: off, then "bring the dot back, but make it a perfect circle").
    Measured from Neue Haas Display Bold: stem .1625em wide from .04em; the drawn dot's foot .585em above the baseline. The circle is the stem's width and keeps that foot, so the gap is the font's own.
    An empty inline-block sits on the baseline by its bottom edge, so vertical-align lifts it exactly; the negative right margin hands the pen back to the ı. */
-/* a perfectly round dot (his ask) as wide as Geist Bold's own, its top level with the tops of the round letters n and e (his ask, 2026-12-05: "the top of the dot align with the top of the other letters");
-   the i's stem is shortened below it, keeping Geist's own gap of .06em. Measured in Geist Bold: ascent 1.005em, x-height .54 (n, e .55), the dot .16 wide */
-.dot-i{position:relative}.dot-i::before{content:"";position:absolute;width:.16em;height:.16em;left:.06em;top:.455em;border-radius:50%;background:currentColor}
-.dot-i .stem{clip-path:inset(.675em -.2em -.3em -.2em)}
+/* a perfectly round dot (his ask), the size and place of Geist Bold's own dot on the i, measured (a dot level with the letters' tops was tried 2026-12-05 and cancelled) */
+.dot-i{position:relative}.dot-i::before{content:"";position:absolute;width:.16em;height:.16em;left:.06em;top:.2625em;border-radius:50%;background:currentColor}
 .mark small{font-family:var(--text);font-size:var(--caps);letter-spacing:.09em;color:var(--label);margin-left:.7em;vertical-align:.25em}
 nav.main{display:flex;gap:calc(30px * var(--zoom));align-items:center}
 nav.main a{font-size:var(--nav);letter-spacing:.09em;text-transform:uppercase;color:var(--label);transition:color .2s}
@@ -537,7 +535,7 @@ header.away{transform:translateY(-101%)}
 <body>
 <div class="frame">
   <header class="pad" id="hdr">
-    <a class="mark" href="#home" aria-label="Xin Wen" data-en="X<span class='dot-i'><span class='stem'>ı</span></span>n Wen" data-zh="温欣">X<span class="dot-i"><span class="stem">ı</span></span>n Wen</a>
+    <a class="mark" href="#home" aria-label="Xin Wen" data-en="X<span class='dot-i'>ı</span>n Wen" data-zh="温欣">X<span class="dot-i">ı</span>n Wen</a>
     <div style="display:flex;align-items:center">
       <nav class="main" id="nav">
         <a href="#paintings" data-en="Paintings" data-zh="绘画">Paintings</a>
