@@ -8,6 +8,7 @@
 <script>try{var t=localStorage.getItem("xw-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="https://use.typekit.net/wuj3asm.css">
 <link rel="preload" href="fonts/GeistMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Geist-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <!-- the Chinese wordmark 温欣 in Ma Shan Zheng, a brush regular script (only these two characters are loaded) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E6%B8%A9%E6%AC%A3&display=swap">
 <style>
@@ -16,6 +17,7 @@
 /* Geist Mono, Vercel's typeface (SIL Open Font License, fonts/Geist-OFL.txt), installed with npm (npm install geist) and served from the site's own fonts/ folder */
 @font-face{font-family:"Geist Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/GeistMono-Regular.woff2) format("woff2")}
 @font-face{font-family:"Geist Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/GeistMono-Medium.woff2) format("woff2")}
+@font-face{font-family:"Geist";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/Geist-Bold.woff2) format("woff2")}
 @font-face{font-family:"Geist Mono";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/GeistMono-Italic.woff2) format("woff2")}
 :root{
   --earth1:hsl(38 62% 68% / .34); --earth2:hsl(14 52% 66% / .24); --earth3:hsl(88 26% 62% / .26); --earth4:hsl(28 40% 52% / .16);
@@ -73,7 +75,8 @@ img{max-width:100%;display:block}
 /* header */
 header{display:flex;align-items:center;justify-content:space-between;gap:24px;height:calc(104px * var(--zoom));border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--paper);z-index:20;transition:background .5s}
 /* the name: Neue Haas Display, Bold, all lowercase, set tight (his pick, "12 · xin wen") */
-.mark{font-family:var(--display);font-weight:700;font-size:calc(34px * var(--zoom) * var(--type));letter-spacing:-.035em;text-transform:lowercase;line-height:1;white-space:nowrap}
+/* the logo in Geist Bold, the gap between the words closed so it reads as one mark (his pick E, 2026-12-05); moved left .039em so the x's ink keeps the line Neue Haas's did */
+.mark{font-family:"Geist",var(--display);font-weight:700;word-spacing:-.09em;margin-left:-.039em;font-size:calc(34px * var(--zoom) * var(--type));letter-spacing:-.035em;text-transform:lowercase;line-height:1;white-space:nowrap}
 /* The name goes soft under the hand, as Eikona's mark does (Logo.jsx, .logo-defocus), lighter by his ask: 2px of blur and .82 ink over 620ms, back into focus in 220ms; pointers only; not while the page is being scrolled under a still mouse */
 @media (hover:hover) and (pointer:fine){
   header .mark{display:inline-block;justify-self:start;transition:filter 220ms cubic-bezier(.5,0,.5,1),opacity 220ms cubic-bezier(.5,0,.5,1)}
@@ -84,7 +87,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:24px;he
 /* the name's i: the dotless ı (U+0131) with a perfect circle for its dot (his asks, 2026-12-04: off, then "bring the dot back, but make it a perfect circle").
    Measured from Neue Haas Display Bold: stem .1625em wide from .04em; the drawn dot's foot .585em above the baseline. The circle is the stem's width and keeps that foot, so the gap is the font's own.
    An empty inline-block sits on the baseline by its bottom edge, so vertical-align lifts it exactly; the negative right margin hands the pen back to the ı. */
-.dot-i::before{content:"";display:inline-block;width:.1625em;height:.1625em;border-radius:50%;background:currentColor;vertical-align:.585em;margin-left:.04em;margin-right:-.2025em}
+/* a perfectly round dot (his ask), the size and place of Geist Bold's own dot on the i, measured */
+.dot-i{position:relative}.dot-i::before{content:"";position:absolute;width:.16em;height:.16em;left:.06em;top:.2625em;border-radius:50%;background:currentColor}
 .mark small{font-family:var(--text);font-size:var(--caps);letter-spacing:.09em;color:var(--label);margin-left:.7em;vertical-align:.25em}
 nav.main{display:flex;gap:calc(30px * var(--zoom));align-items:center}
 nav.main a{font-size:var(--nav);letter-spacing:.09em;text-transform:uppercase;color:var(--label);transition:color .2s}
@@ -417,7 +421,7 @@ header > div{display:flex!important;justify-content:space-between;align-items:ce
 @media (max-width:860px){.work.card-quiet .plate{aspect-ratio:4/5}.work.card-quiet.span2 .plate,.work.card-quiet.span3 .plate,.works.pairs .work.card-quiet.span3 .plate{aspect-ratio:3/2}}
 
 /* 温欣 in brush (his pick, "5 for now"); the Bold Neue Haas has no Chinese */
-:root[lang="zh-Hans"] .mark{font-family:"Ma Shan Zheng","Kaiti SC","STKaiti",serif;font-weight:400;letter-spacing:.02em}
+:root[lang="zh-Hans"] .mark{font-family:"Ma Shan Zheng","Kaiti SC","STKaiti",serif;font-weight:400;letter-spacing:.02em;word-spacing:normal;margin-left:0}
 
 /* exhibitions */
 .show{display:grid;grid-template-columns:1fr 2fr;gap:0 calc(32px * var(--zoom));padding-block:calc(40px * var(--zoom));border-top:1px solid var(--hair)}
