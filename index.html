@@ -76,7 +76,7 @@ img{max-width:100%;display:block}
 header{display:flex;align-items:center;justify-content:space-between;gap:24px;height:calc(104px * var(--zoom));border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--paper);z-index:20;transition:background .5s}
 /* the name: Neue Haas Display, Bold, all lowercase, set tight (his pick, "12 · xin wen") */
 /* the logo in Geist Bold, the gap between the words closed so it reads as one mark (his pick E, 2026-12-05); moved left .039em so the x's ink keeps the line Neue Haas's did */
-.mark{font-family:"Geist Mono",var(--mono);font-weight:700;word-spacing:-.25em;margin-left:-.023em;font-size:calc(34px * var(--zoom) * var(--type));letter-spacing:.04em;text-transform:uppercase;line-height:1;white-space:nowrap}
+.mark{font-family:"Geist Mono",var(--mono);font-weight:700;word-spacing:-.25em;margin-left:-.017em;font-size:calc(21px * var(--zoom) * var(--type));letter-spacing:.04em;text-transform:uppercase;line-height:1;white-space:nowrap}
 /* The name goes soft under the hand, as Eikona's mark does (Logo.jsx, .logo-defocus), lighter by his ask: 2px of blur and .82 ink over 620ms, back into focus in 220ms; pointers only; not while the page is being scrolled under a still mouse */
 @media (hover:hover) and (pointer:fine){
   header .mark{display:inline-block;justify-self:start;transition:filter 220ms cubic-bezier(.5,0,.5,1),opacity 220ms cubic-bezier(.5,0,.5,1)}
