@@ -522,6 +522,16 @@ header.away{transform:translateY(-101%)}
   .ww-text p{font-size:calc(16.5px * var(--type));line-height:1.75}
   .more .cards{grid-template-columns:1fr 1fr;gap:16px}
 }
+
+/* Now at Stoa (2026-12-09): a small live window onto what the others Stoa works with have on, in the site's own small type; hidden while there is nothing */
+.now-stoa{margin-top:auto;padding-top:24px;font-size:var(--small)}
+.now-stoa .lab{margin-bottom:12px}
+.now-stoa ul{list-style:none;margin:0 0 12px;padding:0}
+.now-stoa li{margin:0 0 10px}
+.now-stoa .who{display:block;color:var(--label)}
+.now-stoa .door{display:inline-flex;align-items:center;gap:.45em}
+.now-stoa .lion{width:1.35em;height:1.15em;background:currentColor;-webkit-mask:url(https://djketler.github.io/stoa/mark/lion.svg) center/contain no-repeat;mask:url(https://djketler.github.io/stoa/mark/lion.svg) center/contain no-repeat}
+.now-stoa:not([hidden]) + .clock{margin-top:0}
 </style>
 </head>
 <body>
@@ -553,6 +563,11 @@ header.away{transform:translateY(-101%)}
           <p data-zh="她以油画创作为主，也以水墨书写与绘画，并教授中国书法。">She paints in oil, and writes and draws in ink. She also teaches Chinese calligraphy.</p>
           <p><a class="u" href="mailto:v.wen.art@gmail.com">v.wen.art@gmail.com</a><br><a class="u" href="https://www.instagram.com/whereis_wen/" target="_blank" rel="noopener">@whereis_wen</a></p>
           <p data-zh="&lt;a class=&quot;u&quot; href=&quot;#about&quot;&gt;关于&lt;/a&gt; · &lt;a class=&quot;u&quot; href=&quot;#contact&quot;&gt;联系&lt;/a&gt;"><a class="u" href="#about">About</a> · <a class="u" href="#contact">Contact</a></p>
+          <div class="now-stoa" id="now-stoa" hidden>
+            <div class="lab" data-zh="此刻在 Stoa">Now at Stoa</div>
+            <ul></ul>
+            <a class="u door" href="https://djketler.github.io/stoa/#commons" target="_blank" rel="noopener"><span class="lion" aria-hidden="true"></span><span data-zh="与 Stoa 合作的每一位 &rarr;">Everyone at Stoa &rarr;</span></a>
+          </div>
           <div class="clock" id="clock" aria-label="Time in Vancouver"></div>
         </div>
         <div class="one">
@@ -1273,6 +1288,24 @@ document.getElementById('form').addEventListener('submit',ev=>{ev.preventDefault
   const a=document.createElement('a');a.href='mailto:v.wen.art@gmail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   document.body.appendChild(a);a.click();a.remove();
   document.getElementById('sent').hidden=false});
+</script>
+<script>
+/* Now at Stoa (2026-12-09): the next three things the others Stoa works with have posted, read from Stoa's board (the same as its front page's);
+   her own posts are left out, as her site shows them already. Nothing shows while there is nothing. */
+(async () => {
+  const box = document.getElementById('now-stoa'); if (!box) return;
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://studio.stoapress.workers.dev';
+  const b = await fetch(API + '/api/board').then(r => r.ok ? r.json() : null).catch(() => null);
+  const posts = (b ? b.posts : []).filter(p => p.site !== 'xin-wen').slice(0, 3), sites = b ? b.sites : {};
+  if (!posts.length) return;
+  const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KIND = { notice: ['News', '消息'], event: ['Event', '活动'], item: ['For sale', '出售'], class: ['Class', '课程'] };
+  const draw = () => { const zh = document.documentElement.lang.startsWith('zh');
+    const when = v => new Date(v.length > 10 ? v : v + 'T12:00').toLocaleDateString(zh ? 'zh-CN' : 'en-CA', { day: 'numeric', month: 'short' });
+    box.querySelector('ul').innerHTML = posts.map(p => `<li>${e(p.title)}<span class="who">${e((sites[p.site] || {}).name || '')} · ${(KIND[p.kind] || ['', ''])[zh ? 1 : 0]}${p.starts ? ' · ' + when(p.starts) : ''}</span></li>`).join(''); };
+  draw(); box.hidden = false;
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });   /* the kinds and dates follow the tongue */
+})();
 </script>
 </body>
 </html>
