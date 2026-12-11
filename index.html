@@ -1294,14 +1294,15 @@ document.getElementById('form').addEventListener('submit',ev=>{ev.preventDefault
 (async () => {
   const box = document.getElementById('now-stoa'); if (!box) return;
   const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787' : 'https://studio.stoapress.workers.dev';
-  const b = await fetch(API + '/api/board').then(r => r.ok ? r.json() : null).catch(() => null);
-  const posts = (b ? b.posts : []).filter(p => p.site !== 'xin-wen').slice(0, 3), sites = b ? b.sites : {};
-  if (!posts.length) return;
+  const get = u => fetch(API + u).then(r => r.ok ? r.json() : null).catch(() => null);
+  const [b, n] = await Promise.all([get('/api/board'), get('/api/neighbours/xin-wen')]);
+  const posts = (b ? b.posts : []).filter(p => p.site !== 'xin-wen').slice(0, 3), sites = b ? b.sites : {}, near = n ? n.neighbours : [];   /* the two we link to, each with its reason (2026-12-11) */
+  if (!posts.length && !near.length) return;
   const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const KIND = { notice: ['News', '消息'], event: ['Event', '活动'], item: ['For sale', '出售'], class: ['Class', '课程'] };
   const draw = () => { const zh = document.documentElement.lang.startsWith('zh');
     const when = v => new Date(v.length > 10 ? v : v + 'T12:00').toLocaleDateString(zh ? 'zh-CN' : 'en-CA', { day: 'numeric', month: 'short' });
-    box.querySelector('ul').innerHTML = posts.map(p => `<li>${e(p.title)}<span class="who">${e((sites[p.site] || {}).name || '')} · ${(KIND[p.kind] || ['', ''])[zh ? 1 : 0]}${p.starts ? ' · ' + when(p.starts) : ''}</span></li>`).join(''); };
+    box.querySelector('ul').innerHTML = near.map(x => `<li><a class="u" href="${e(x.url)}" target="_blank" rel="noopener">${e(x.name)}</a><span class="who">${e((zh && x.why.zh) || x.why.en)}</span></li>`).join('') + posts.map(p => `<li>${e(p.title)}<span class="who">${e((sites[p.site] || {}).name || '')} · ${(KIND[p.kind] || ['', ''])[zh ? 1 : 0]}${p.starts ? ' · ' + when(p.starts) : ''}</span></li>`).join(''); };
   draw(); box.hidden = false;
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });   /* the kinds and dates follow the tongue */
 })();
